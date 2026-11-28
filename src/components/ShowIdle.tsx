@@ -23,7 +23,7 @@ const LINES = [
   'Meow. That’s showbiz.',
 ];
 
-export default function ShowIdle() {
+export default function ShowIdle({ onExit }: { onExit?: () => void } = {}) {
   const reduce = useReducedMotion();
   const [line, setLine] = useState(0);
 
@@ -65,6 +65,17 @@ export default function ShowIdle() {
           </AnimatePresence>
         </div>
         <p className="mt-1 text-[10px] uppercase tracking-[0.35em] text-[#8a8493]">This screen wakes up when the show starts</p>
+        {/**
+          * Ticket 947b3093. Nothing dramatic, low contrast, in the flow: a
+          * signed-in phone that opened /show-dash on its way somewhere else used
+          * to be held here with no way back to the hub.
+          */}
+        {onExit && (
+          <button type="button" onClick={onExit}
+            className="mt-6 rounded-full border border-[#f3ece1]/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.25em] text-[#8a8493] outline-none transition-colors hover:bg-[#f3ece1]/10 hover:text-[#f3ece1] focus-visible:ring-2 focus-visible:ring-[#d9ab6c]">
+            Back to the crew hub
+          </button>
+        )}
       </div>
     </div>
   );

@@ -186,7 +186,13 @@ function MovementOverlay({ message, onAccept }: { message: string; onAccept: () 
 
 // ---------------------------------------------------------------- enable / unlock
 
-function EnableScreen({ showName, onEnabled }: { showName: string; onEnabled: (r: StatePayload) => void }) {
+function EnableScreen({ showName, onEnabled, onExit, you }: {
+  showName: string;
+  onEnabled: (r: StatePayload) => void;
+  /** Ticket 947b3093: an escape hatch. */
+  onExit: () => void;
+  you?: string;
+}) {
   const [admins, setAdmins] = useState<{ id: string; name: string }[]>([]);
   const [memberId, setMemberId] = useState('');
   const [pin, setPin] = useState('');
@@ -213,10 +219,24 @@ function EnableScreen({ showName, onEnabled }: { showName: string; onEnabled: (r
   const label = 'text-[10px] uppercase tracking-[0.35em] text-[#7e7a86]';
 
   return (
-    <div className="relative flex flex-1 items-center justify-center overflow-hidden p-6">
+    /**
+     * Ticket 947b3093. This page was a one-way door: the top bar deliberately
+     * has no back button (a stray tap used to walk a display out of the board
+     * mid-show) and the card only ever offered "Enable this screen", so a crew
+     * phone that opened /show-dash without an admin's PIN was stuck with no way
+     * back to the hub. There is now a way out at the top and at the bottom, and
+     * the box scrolls: with the phone keyboard up it was taller than the screen
+     * and `overflow-hidden` clipped the bottom of it.
+     */
+    <div className="relative flex flex-1 items-start justify-center overflow-y-auto p-6 sm:items-center">
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(120% 90% at 50% -20%, #241b21 0%, #141016 45%, #07060a 100%)' }} />
       <div aria-hidden className="pointer-events-none absolute inset-3 rounded-[26px] border border-[#f3ece1]/10 md:inset-5 md:rounded-[34px]" />
-      <form onSubmit={submit} className="relative w-full max-w-md space-y-6">
+      <div className="relative w-full max-w-md py-2">
+      <button type="button" onClick={onExit}
+        className="mb-4 flex items-center gap-1.5 rounded-full border border-[#f3ece1]/12 px-3 py-1.5 text-[11px] uppercase tracking-[0.25em] text-[#9a94a1] outline-none transition-colors hover:bg-[#f3ece1]/10 hover:text-[#f3ece1] focus-visible:ring-2 focus-visible:ring-[#d9ab6c]">
+        <ChevronLeft className="h-3.5 w-3.5" />Back to the crew hub
+      </button>
+      <form onSubmit={submit} className="relative w-full space-y-6">
         <div className="space-y-3 text-center">
           <p className="text-[10px] uppercase tracking-[0.5em] text-[#d9ab6c]">AshTec crew</p>
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#d9ab6c]/40 bg-[#d9ab6c]/10">
@@ -226,6 +246,11 @@ function EnableScreen({ showName, onEnabled }: { showName: string; onEnabled: (r
           <p className="mx-auto max-w-sm text-sm leading-relaxed text-[#9a94a1]">
             This device will show the live board{showName ? ` for ${showName}` : ''}. An admin confirms it with their cat-login PIN.
           </p>
+          {you && (
+            <p className="mx-auto max-w-sm text-xs leading-relaxed text-[#7e7a86]">
+              You’re signed in as {you}, so there is nothing here for you to fill in: only an admin can set a screen up.
+            </p>
+          )}
         </div>
 
         <div className="space-y-4 border-t border-[#f3ece1]/10 pt-5">
@@ -253,6 +278,11 @@ function EnableScreen({ showName, onEnabled }: { showName: string; onEnabled: (r
           {admins.length === 0 && <p className="text-[11px] text-[#5d5964]">No admins with a cat-login PIN could be found.</p>}
         </div>
       </form>
+      <button type="button" onClick={onExit}
+        className="mt-5 w-full rounded-lg border border-transparent px-4 py-2 text-xs text-[#7e7a86] underline-offset-4 outline-none transition-colors hover:text-[#f3ece1] hover:underline focus-visible:ring-2 focus-visible:ring-[#d9ab6c]">
+        This isn’t a show screen, take me back
+      </button>
+      </div>
     </div>
   );
 }
@@ -1209,7 +1239,7 @@ export default function LiveShowDash() {
     <div className="flex h-[100dvh] flex-col overflow-hidden bg-[#07080a] text-cream">
       {/* No show running: the idle screen is all there is, so it gets the whole
           page with no top bar competing with it. */}
-      {phase === 'idle' && <ShowIdle />}
+      {phase === 'idle' && <ShowIdle onExit={user ? () => navigate('/') : undefined} />}
 
       {phase === 'enable' && (
         <DashTopBar title={title} subtitle={subtitle} right={
@@ -1221,7 +1251,14 @@ export default function LiveShowDash() {
         } />
       )}
 
-      {phase === 'enable' && <EnableScreen showName={board?.name ?? ''} onEnabled={onEnabled} />}
+      {phase === 'enable' && (
+        <EnableScreen
+          showName={board?.name ?? ''}
+          onEnabled={onEnabled}
+          onExit={() => navigate('/')}
+          you={user ? `${user.firstName} ${user.lastName}`.trim() : undefined}
+        />
+      )}
 
       {phase === 'board' && board && (
         <BoardView
