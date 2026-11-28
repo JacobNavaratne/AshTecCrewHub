@@ -13,6 +13,7 @@ import { cn } from '@project/components/lib/utils';
 import SubEventRow, { type MySubEvent } from './SubEventRow';
 import ReasonDialog from './ReasonDialog';
 import { dueLabel, isPastDue } from '../lib/constants';
+import { ChevronDown } from 'lucide-react';
 
 type Show = GetMyEventsOutputType['shows'][number];
 type Item = { subEventId: string; status: 'Expected Arrival' | 'Maybe' | 'Not Attending'; reason?: string };
@@ -25,6 +26,28 @@ export default function ShowCard({ show, events, reload }: { show: Show; events:
   const locked = isPastDue(show.dueDate, show.dueUnknown);
   const perfs = events.filter((e) => e.type === 'Performance');
   const rehearsals = events.filter((e) => e.type === 'Rehearsal');
+  /**
+   * Ticket b36320de ("take off the required responses for HSM, it's clobbering
+   * it up"). A big production carries a dozen rehearsals, so agreeing to one
+   * show unfolded a column of twelve separate response rows and buried every
+   * other show on My events. Answering the show already fills in each of its
+   * rehearsals and performances (syncAutoAttendance), so the per-event picks are
+   * an adjustment rather than a requirement: they now sit behind one collapsed
+   * bar with a count of what is set, and open only when someone asks.
+   */
+  const [openEvents, setOpenEvents] = useState(events.length <= 4);
+  const countOf = (test: (s: string | null | undefined) => boolean) => events.filter((e) => test(e.status)).length;
+  const inCount = countOf((s) => s === 'Expected Arrival');
+  const maybeCount = countOf((s) => s === 'Maybe');
+  const outCount = countOf((s) => NOT.includes(s ?? ''));
+  const unsetCount = events.length - inCount - maybeCount - outCount;
+  const summary = [
+    inCount ? `${inCount} in` : '',
+    maybeCount ? `${maybeCount} maybe` : '',
+    outCount ? `${outCount} can’t go` : '',
+    unsetCount ? `${unsetCount} to answer` : '',
+  ].filter(Boolean).join(' · ');
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
   const respond = async (r: 'Yes' | 'No' | 'Maybe') => {
     setBusy(true);
@@ -95,8 +118,29 @@ export default function ShowCard({ show, events, reload }: { show: Show; events:
       </div>
       {show.response === 'No' && <p className="text-sm text-muted-foreground">You’re marked as not attending every rehearsal and performance for this show.</p>}
       {(show.response === 'Yes' || show.response === 'Maybe') && (
-        events.length ? <div className="space-y-6"><Group title="Performances" list={perfs} /><Group title="Rehearsals" list={rehearsals} /></div>
-          : <p className="text-sm text-muted-foreground">No rehearsals or performances have been added yet.</p>
+        events.length ? (
+          <div className="space-y-3">
+            {events.length > 4 && (
+              <button type="button" onClick={() => setOpenEvents((v) => !v)} aria-expanded={openEvents}
+                className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border bg-muted/40 px-4 py-3 text-left text-sm transition-colors hover:bg-muted">
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span className="font-medium">
+                    {[perfs.length ? plural(perfs.length, 'performance', 'performances') : '',
+                      rehearsals.length ? plural(rehearsals.length, 'rehearsal', 'rehearsals') : ''].filter(Boolean).join(' · ')}
+                  </span>
+                  {summary && <span className="text-muted-foreground">{summary}</span>}
+                </span>
+                <span className="flex shrink-0 items-center gap-1 text-muted-foreground">
+                  {openEvents ? 'Hide' : 'Adjust one by one'}
+                  <ChevronDown className={cn('h-4 w-4 transition-transform', openEvents && 'rotate-180')} />
+                </span>
+              </button>
+            )}
+            {(openEvents || events.length <= 4) && (
+              <div className="space-y-6"><Group title="Performances" list={perfs} /><Group title="Rehearsals" list={rehearsals} /></div>
+            )}
+          </div>
+        ) : <p className="text-sm text-muted-foreground">No rehearsals or performances have been added yet.</p>
       )}
       <ReasonDialog open={!!reasonFor} busy={busy} title={reasonFor && reasonFor.length > 1 ? 'Not attending all' : 'Can’t attend'}
         onCancel={() => setReasonFor(null)}
