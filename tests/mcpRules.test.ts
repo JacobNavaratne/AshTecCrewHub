@@ -24,6 +24,6 @@ test('a model is told to stay off tickets it has not shipped', () => {
 });
 
 test('the repository and the PR TLDR rule are described', () => {
-  assert.match(source, /SmartSparkCoding\/AshTecCrewHub/);
+  assert.match(source, /JacobNavaratne\/AshTecCrewHub/);
   assert.match(source, /TLDR/i);
 });

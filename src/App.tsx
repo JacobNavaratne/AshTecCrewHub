@@ -123,8 +123,8 @@ function SignedIn() {
       <Route path="/opencode" element={<OpenCode />} />
       <Route path="/apps" element={<PublicApps />} />
       <Route path="/privacy" element={<PublicPrivacy />} />
-      <Route path="/github" element={<Navigate to="https://github.com/SmartSparkCoding/AshTecCrewHub" replace />} />
-      <Route path="/gh" element={<Navigate to="https://github.com/SmartSparkCoding/AshTecCrewHub" replace />} />
+      <Route path="/github" element={<Navigate to="https://github.com/JacobNavaratne/AshTecCrewHub" replace />} />
+      <Route path="/gh" element={<Navigate to="https://github.com/JacobNavaratne/AshTecCrewHub" replace />} />
         <Route element={<AppShell />}>
           {/* One home for everyone (ticket 601e9c1d): the dashboard is the
               landing page for every signed-in member, and its contents broaden
@@ -220,8 +220,8 @@ function SignedOut() {
       {/* The live show dashboard is public; a code unlocks it when the show is on. */}
       <Route path="/show-dash" element={<LiveShowDash />} />
       <Route path="/opencode" element={<OpenCode />} />
-      <Route path="/github" element={<Navigate to="https://github.com/SmartSparkCoding/AshTecCrewHub" replace />} />
-      <Route path="/gh" element={<Navigate to="https://github.com/SmartSparkCoding/AshTecCrewHub" replace />} />
+      <Route path="/github" element={<Navigate to="https://github.com/JacobNavaratne/AshTecCrewHub" replace />} />
+      <Route path="/gh" element={<Navigate to="https://github.com/JacobNavaratne/AshTecCrewHub" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
