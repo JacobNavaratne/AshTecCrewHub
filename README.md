@@ -362,7 +362,7 @@ ticket in the app for anything else.
 
 ## Credits
 
-Built by Jacob ([@SmartSparkCoding](https://github.com/SmartSparkCoding)), tested
+Built by Jacob ([@JacobNavaratne](https://github.com/JacobNavaratne)), tested
 screen by screen with the AshTec committee, and written almost entirely by AI
 agents under their direction. Icons from [Lucide](https://lucide.dev), UI
 primitives from [shadcn/ui](https://ui.shadcn.com). The cat is ours.

@@ -201,8 +201,8 @@ export default function AdminMcp() {
             <p>Make a key below, paste it into your client, and it acts as you.</p>
             <p>
               The site is open source at{' '}
-              <a className="underline" href="https://github.com/SmartSparkCoding/AshTecCrewHub" target="_blank" rel="noreferrer">
-                SmartSparkCoding/AshTecCrewHub
+              <a className="underline" href="https://github.com/JacobNavaratne/AshTecCrewHub" target="_blank" rel="noreferrer">
+                JacobNavaratne/AshTecCrewHub
               </a>
               , looked after by Jacob Navaratne. Pull requests are welcome, as long as the description starts with a
               short plain-English TLDR of what it changes.
