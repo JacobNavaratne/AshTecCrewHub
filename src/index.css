@@ -546,6 +546,30 @@ html.dark[data-theme='christmas']:not([data-theme='ashtec']) .bg-card {
    the app chrome (sidebar, help button, toasts) is rendered by the shell for
    every route, so hide it globally when printing rather than per view. */
 @media print {
+@layer components {
+  /* Ticket 3ba578f7: a skip link that only shows once you Tab to it. Without
+     this it sat in the top-left corner of every page. */
+  .skip-link {
+    position: fixed;
+    left: 0.5rem;
+    top: 0.5rem;
+    z-index: 200;
+    border-radius: 0.75rem;
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    padding: 0.5rem 0.875rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+    transform: translateY(-200%);
+    transition: transform 120ms ease-out;
+  }
+  .skip-link:focus,
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+}
+
   aside, nav, .app-fab, .skip-link, [data-print-hide] { display: none !important; }
   body { background: #fff !important; }
   main { padding: 0 !important; }
