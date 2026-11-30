@@ -53,8 +53,8 @@ export default function MemberProfileCard({ memberId, onClose }: { memberId: str
                 <div className="min-w-0 flex-1">
                   <DialogTitle className="flex flex-wrap items-center gap-2">
                     {m.firstName} {m.lastName}
-                    {m.isAdmin && <Shield className="h-4 w-4 text-primary" />}
-                    {m.isMaintainer && <Wrench className="h-4 w-4 text-primary" />}
+                    {m.isAdmin && <Shield className="h-4 w-4 text-primary-text" />}
+                    {m.isMaintainer && <Wrench className="h-4 w-4 text-primary-text" />}
                     {m.isStaff && <Badge variant="outline">Staff</Badge>}
                     <Badge variant="outline">{m.memberType}</Badge>
                     {m.year && <span className="text-sm font-normal text-muted-foreground">{m.year}</span>}
@@ -70,7 +70,7 @@ export default function MemberProfileCard({ memberId, onClose }: { memberId: str
             <div className="space-y-4">
               {m.email ? (
                 <a href={`mailto:${m.email}`} className="flex min-w-0 items-center gap-2 break-all text-sm hover:underline">
-                  <Mail className="h-4 w-4 text-primary" /> {m.email}
+                  <Mail className="h-4 w-4 text-primary-text" /> {m.email}
                 </a>
               ) : (
                 data?.hidden.email && <p className="flex items-center gap-2 text-sm text-muted-foreground"><EyeOff className="h-4 w-4" /> Email hidden by this member</p>
@@ -78,7 +78,7 @@ export default function MemberProfileCard({ memberId, onClose }: { memberId: str
 
               {(m.roles.length > 0 || m.headOf.length > 0) && (
                 <div className="flex flex-wrap gap-1.5">
-                  {m.headOf.map((r) => <Badge key={`h-${r}`} className="bg-primary/20 text-primary border-primary/30" variant="outline">Head of {r}</Badge>)}
+                  {m.headOf.map((r) => <Badge key={`h-${r}`} className="bg-primary/20 text-primary-text border-primary/30" variant="outline">Head of {r}</Badge>)}
                   {m.roles.map((r) => <Badge key={r} variant="outline">{r}</Badge>)}
                 </div>
               )}
@@ -89,7 +89,7 @@ export default function MemberProfileCard({ memberId, onClose }: { memberId: str
                 <>
                   {m.skillsTeach.length > 0 && (
                     <div>
-                      <p className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-primary">
+                      <p className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-primary-text">
                         <GraduationCap className="h-3 w-3" /> Can teach
                       </p>
                       <div className="flex flex-wrap gap-1.5">
@@ -115,7 +115,7 @@ export default function MemberProfileCard({ memberId, onClose }: { memberId: str
 
               {data?.isSelf && (
                 <p className="text-xs text-muted-foreground">
-                  This is you. <Link to="/profile" className="text-primary hover:underline">Edit your details</Link>
+                  This is you. <Link to="/profile" className="text-primary-text hover:underline">Edit your details</Link>
                 </p>
               )}
             </div>

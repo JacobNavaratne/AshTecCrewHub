@@ -26,7 +26,7 @@ export default function UpcomingBirthdays() {
   return (
     <div className="rounded-2xl border bg-card p-5">
       <div className="flex items-center gap-2">
-        <Cake className="h-4 w-4 text-pink-400" />
+        <Cake className="h-4 w-4 text-pink-700 dark:text-pink-400" />
         <h2 className="font-semibold">Birthdays</h2>
       </div>
       <div className="flex flex-wrap gap-2 mt-3">
@@ -35,7 +35,7 @@ export default function UpcomingBirthdays() {
             key={b.id}
             className={
               b.isToday
-                ? 'text-sm px-3 py-1.5 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/40'
+                ? 'text-sm px-3 py-1.5 rounded-full bg-pink-500/20 text-pink-600 dark:text-pink-300 border border-pink-500/40'
                 : 'text-sm px-3 py-1.5 rounded-full bg-muted'
             }
           >

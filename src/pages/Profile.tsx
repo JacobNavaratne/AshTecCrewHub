@@ -37,6 +37,20 @@ import { isStandalone, openPwaWelcome, notificationState } from '../components/P
 import { setAdminNotificationsEnabled, sendTest, currentEndpoint, diagnostics } from '../lib/pushClient';
 import { uploadAvatar } from '../lib/avatarUpload';
 
+// Ticket 0e8c7a87: the birthday used to be a free-text MM-DD box, so it was
+// easy to save something that could never be read back. Picking from lists
+// means it is always a real month and a real day for that month.
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function normaliseBirthday(v: string): string {
+  const m = /^(\d{1,2})-(\d{1,2})$/.exec(v.trim());
+  return m ? `${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : v.trim();
+}
+function dayOptions(mm: string): string[] {
+  const m = Number(mm);
+  const days = m === 2 ? 29 : [4, 6, 9, 11].includes(m) ? 30 : 31;
+  return Array.from({ length: days }, (_, i) => String(i + 1).padStart(2, '0'));
+}
+
 export default function Profile() {
   const { me, mentor, refreshMe } = useMe();
   // Feedback round 2: the role and year pickers draw from the admin-curated lists.
@@ -52,7 +66,7 @@ export default function Profile() {
   const [avatarUrl, setAvatarUrl] = useState(me.avatarUrl);
   const [statusText, setStatusText] = useState(me.statusText ?? '');
   const [statusEmoji, setStatusEmoji] = useState(me.statusEmoji ?? '');
-  const [birthday, setBirthday] = useState(me.birthday ?? '');
+  const [birthday, setBirthday] = useState(normaliseBirthday(me.birthday ?? ''));
   const [contactShare, setContactShare] = useState(!!me.contactShare);
   const [parentEmail, setParentEmail] = useState((me as unknown as { parentEmail?: string }).parentEmail ?? '');
   const [skillsTeach, setSkillsTeach] = useState<string[]>(parseList(me.skillsTeach));
@@ -106,7 +120,7 @@ export default function Profile() {
   useEffect(() => {
     setFirstName(me.firstName); setLastName(me.lastName); setYear(me.year); setEmail(me.email);
     setP1(me.preferredRole1); setP2(me.preferredRole2); setAvatarUrl(me.avatarUrl);
-    setStatusText(me.statusText ?? ''); setStatusEmoji(me.statusEmoji ?? ''); setBirthday(me.birthday ?? '');
+    setStatusText(me.statusText ?? ''); setStatusEmoji(me.statusEmoji ?? ''); setBirthday(normaliseBirthday(me.birthday ?? ''));
     setContactShare(!!me.contactShare);
     setParentEmail((me as unknown as { parentEmail?: string }).parentEmail ?? '');
     setSkillsTeach(parseList(me.skillsTeach)); setSkillsLearn(parseList(me.skillsLearn));
@@ -133,6 +147,10 @@ export default function Profile() {
       toast.error(AVATAR_URL_MESSAGE);
       return;
     }
+    if (birthday && !/^\d{2}-\d{2}$/.test(birthday)) {
+      toast.error('Pick both the month and the day for your birthday, or leave it blank.');
+      return;
+    }
     setBusy(true);
     try {
       const r = await updateMyProfile({
@@ -152,11 +170,11 @@ export default function Profile() {
   if (previewing) {
     return (
       <div className="mx-auto max-w-2xl space-y-6 lg:max-w-3xl">
-        <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+        <h1 className="text-3xl font-bold tracking-tight">My settings</h1>
         <div className="rounded-2xl border border-orange-500/30 bg-orange-500/5 p-6 flex gap-3">
-          <Lock className="h-5 w-5 shrink-0 text-orange-400" />
+          <Lock className="h-5 w-5 shrink-0 text-orange-700 dark:text-orange-400" />
           <div className="space-y-1">
-            <p className="font-semibold text-orange-400">You’re previewing another account</p>
+            <p className="font-semibold text-orange-700 dark:text-orange-400">You’re previewing another account</p>
             <p className="text-sm text-muted-foreground">Editing is turned off while previewing, so you can’t accidentally change the wrong person’s details. Exit the preview to make changes.</p>
           </div>
         </div>
@@ -172,7 +190,7 @@ export default function Profile() {
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-6 lg:max-w-5xl">
-      <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+      <h1 className="text-3xl font-bold tracking-tight">My settings</h1>
 
       {/* Two columns on desktop: the editable details on the left, the toggles
           and extras on the right, instead of one narrow strip down the middle.
@@ -185,7 +203,7 @@ export default function Profile() {
             <Field k="Username" v={<span className="font-mono">{me.shortUsername}</span>} />
             <Field k="Member type" v={me.memberType} />
             <Field k="Assigned roles" v={me.roles.length ? <div className="flex flex-wrap gap-1">{me.roles.map((r) => <Badge key={r} variant="outline">{r}</Badge>)}</div> : null} />
-            <Field k="Head of" v={me.headOf.length ? <div className="flex flex-wrap gap-1">{me.headOf.map((r) => <Badge key={r} className="bg-primary/20 text-primary border-primary/30" variant="outline">{r}</Badge>)}</div> : null} />
+            <Field k="Head of" v={me.headOf.length ? <div className="flex flex-wrap gap-1">{me.headOf.map((r) => <Badge key={r} className="bg-primary/20 text-primary-text border-primary/30" variant="outline">{r}</Badge>)}</div> : null} />
             <Field
               k="Your mentor"
               v={mentor ? (
@@ -246,8 +264,9 @@ export default function Profile() {
 
         <div className="grid sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <Label htmlFor="fn">First initial</Label>
-            <Input id="fn" value={firstName} onChange={(e) => setFirstName(e.target.value)} maxLength={2} />
+            <Label htmlFor="fn">First name, or just the initial</Label>
+            <Input id="fn" value={firstName} onChange={(e) => setFirstName(e.target.value)} maxLength={40} aria-describedby="fn-hint" />
+            <p id="fn-hint" className="text-xs text-muted-foreground">Shown to the crew as you type it. An initial is fine if you'd rather not give your name.</p>
           </div>
           <div className="space-y-1">
             <Label htmlFor="ln">Last name</Label>
@@ -311,8 +330,25 @@ export default function Profile() {
             </div>
             <div className="space-y-1 sm:col-span-2">
               <Label htmlFor="bd">Birthday (month &amp; day only)</Label>
-              <Input id="bd" value={birthday} onChange={(e) => setBirthday(e.target.value)} maxLength={5} placeholder="MM-DD, e.g. 03-14" />
-              <p className="text-xs text-muted-foreground">Year is never stored — only the day, so the crew can shout it out.</p>
+              <div className="flex gap-2">
+                <Select value={birthday.slice(0, 2) || undefined} onValueChange={(m) => {
+                    const d = birthday.slice(3, 5);
+                    const keepDay = d && Number(d) <= dayOptions(m).length ? d : '';
+                    setBirthday(keepDay ? `${m}-${keepDay}` : m);
+                  }}>
+                  <SelectTrigger id="bd-month" aria-label="Birthday month" className="w-36"><SelectValue placeholder="Month" /></SelectTrigger>
+                  <SelectContent>
+                    {MONTHS.map((m, i) => <SelectItem key={m} value={String(i + 1).padStart(2, '0')}>{m}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <Select value={birthday.slice(3, 5) || undefined} onValueChange={(d) => setBirthday(`${birthday.slice(0, 2)}-${d}`)}>
+                  <SelectTrigger id="bd-day" aria-label="Birthday day" className="w-28"><SelectValue placeholder="Day" /></SelectTrigger>
+                  <SelectContent>
+                    {dayOptions(birthday.slice(0, 2)).map((d) => <SelectItem key={d} value={d}>{Number(d)}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <p className="text-xs text-muted-foreground">Month and day only, picked from a list so it can never be misspelt. The year is never stored.</p>
             </div>
           </div>
         </div>
@@ -419,9 +455,9 @@ export default function Profile() {
             <ul className="space-y-2">
               {sessions.map((s) => (
                 <li key={s.id} className="flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 text-sm">
-                  <MonitorSmartphone className="h-4 w-4 shrink-0 text-primary" />
+                  <MonitorSmartphone className="h-4 w-4 shrink-0 text-primary-text" />
                   <span className="font-medium">{s.name}</span>
-                  {s.current && <Badge variant="outline" className="bg-primary/15 text-primary border-primary/30">This device</Badge>}
+                  {s.current && <Badge variant="outline" className="bg-primary/15 text-primary-text border-primary/30">This device</Badge>}
                   <span className="text-xs text-muted-foreground">
                     Last used {new Date(s.lastSeenAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}
                   </span>
@@ -533,7 +569,7 @@ function EmergencySignIn() {
   return (
     <Fold page="settings" id="emergency-sign-in-cat" pad="p-6" bodyClass="space-y-4"
       header={<>
-            <Cat className="h-5 w-5 text-primary" />
+            <Cat className="h-5 w-5 text-primary-text" />
             <h2 className="font-semibold text-lg">Emergency sign-in (cat)</h2>
       
       </>}>
@@ -667,7 +703,7 @@ function PwaSettings() {
     <Fold page="settings" id="app-notifications" pad="p-6" bodyClass="space-y-4"
       header={<>
             <h2 className="font-semibold text-lg flex items-center gap-2">
-              <Smartphone className="h-5 w-5 text-primary" />
+              <Smartphone className="h-5 w-5 text-primary-text" />
               App &amp; notifications
             </h2>
             <p className="text-sm text-muted-foreground mt-1">
@@ -787,7 +823,7 @@ function WhatsAppCommunity() {
     <Fold page="settings" id="whatsapp-community" pad="p-6" bodyClass="space-y-4"
       header={<>
             <h2 className="font-semibold text-lg flex items-center gap-2">
-              <MessageCircle className="h-5 w-5 text-primary" />
+              <MessageCircle className="h-5 w-5 text-primary-text" />
               WhatsApp community
             </h2>
             <p className="text-sm text-muted-foreground mt-1">
@@ -912,7 +948,7 @@ function AccessibilitySettings() {
     <Fold page="settings" id="accessibility" pad="p-6" bodyClass="space-y-5"
       header={<>
             <h2 className="font-semibold text-lg flex items-center gap-2">
-              <Type className="h-5 w-5 text-primary" />Accessibility
+              <Type className="h-5 w-5 text-primary-text" />Accessibility
             </h2>
             <p className="text-sm text-muted-foreground">Just for this browser. They do not follow you to another device.</p>
       
@@ -1115,7 +1151,7 @@ function SoundSettings() {
     <Fold page="settings" id="sound-effects" pad="p-6" bodyClass="space-y-4"
       header={<>
             <h2 className="font-semibold text-lg flex items-center gap-2">
-              <Volume2 className="h-5 w-5 text-primary" />Sound effects
+              <Volume2 className="h-5 w-5 text-primary-text" />Sound effects
             </h2>
             <p className="text-sm text-muted-foreground">Just for this browser. A few small noises when things happen.</p>
       
@@ -1167,7 +1203,7 @@ function NotificationTuning() {
     <Fold page="settings" id="push-notifications" pad="p-6" bodyClass="space-y-4"
       header={<>
             <h2 className="font-semibold text-lg flex items-center gap-2">
-              <Bell className="h-5 w-5 text-primary" />Push notifications
+              <Bell className="h-5 w-5 text-primary-text" />Push notifications
             </h2>
             <p className="text-sm text-muted-foreground">
               Choose which of your own notifications reach you. These follow your account to every device.
@@ -1210,7 +1246,7 @@ function AdminPageLayout() {
     <Fold page="settings" id="admin-pages" pad="p-6" bodyClass="space-y-4"
       header={<>
             <h2 className="font-semibold text-lg flex items-center gap-2">
-              <LayoutGrid className="h-5 w-5 text-primary" />Admin pages
+              <LayoutGrid className="h-5 w-5 text-primary-text" />Admin pages
             </h2>
             <p className="text-sm text-muted-foreground">
               Cards or lists on the crew, support, events and overview dashboards. Just for this browser.
@@ -1259,7 +1295,7 @@ function SupportEmailSettings() {
     <Fold page="settings" id="support-ticket-email" pad="p-6" bodyClass="space-y-4"
       header={<>
             <h2 className="font-semibold text-lg flex items-center gap-2">
-              <Mail className="h-5 w-5 text-primary" />Support ticket email
+              <Mail className="h-5 w-5 text-primary-text" />Support ticket email
             </h2>
             <p className="text-sm text-muted-foreground">
               How you want to hear about new support tickets. This is yours alone, and it follows your account to every device.
@@ -1302,7 +1338,7 @@ function NotificationHistory() {
     <Fold page="settings" id="recent-notifications" pad="p-6" bodyClass="space-y-4"
       header={<>
             <h2 className="font-semibold text-lg flex items-center gap-2">
-              <History className="h-5 w-5 text-primary" />Recent notifications
+              <History className="h-5 w-5 text-primary-text" />Recent notifications
             </h2>
             <p className="text-sm text-muted-foreground">Your last 30 pushes, so you can catch up on anything you missed.</p>
       
@@ -1340,17 +1376,17 @@ function DeviceViews() {
     <Fold page="settings" id="compact-views" pad="p-6" bodyClass="space-y-4"
       header={<>
             <h2 className="font-semibold text-lg flex items-center gap-2">
-              <MonitorSmartphone className="h-5 w-5 text-primary" />Compact views
+              <MonitorSmartphone className="h-5 w-5 text-primary-text" />Compact views
             </h2>
             <p className="text-sm text-muted-foreground">Lightweight pages for a phone home screen or a second screen.</p>
       
       </>}>
       <div className="grid gap-2 sm:grid-cols-2">
         <Link to="/widget" className="flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-colors hover:bg-muted/60">
-          <LayoutPanelTop className="h-4 w-4 text-primary" />Next-call widget
+          <LayoutPanelTop className="h-4 w-4 text-primary-text" />Next-call widget
         </Link>
         <Link to="/watch" className="flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-colors hover:bg-muted/60">
-          <Watch className="h-4 w-4 text-primary" />Watch companion
+          <Watch className="h-4 w-4 text-primary-text" />Watch companion
         </Link>
       </div>
       <p className="text-xs text-muted-foreground">
@@ -1393,7 +1429,7 @@ function DataExport() {
     <Fold page="settings" id="export-your-data" pad="p-6" bodyClass="space-y-4"
       header={<>
             <h2 className="font-semibold text-lg flex items-center gap-2">
-              <Download className="h-5 w-5 text-primary" />Export your data
+              <Download className="h-5 w-5 text-primary-text" />Export your data
             </h2>
             <p className="text-sm text-muted-foreground">
               Download everything the hub holds about you: your profile, show responses, attendance, support tickets, availability and rota sign-ups.
@@ -1475,7 +1511,7 @@ function CalendarIntegration() {
     <Fold page="settings" id="add-the-crew-calendar-to-yours" pad="p-6" bodyClass="space-y-4"
       header={<>
             <h2 className="font-semibold text-lg flex items-center gap-2">
-              <CalendarPlus className="h-5 w-5 text-primary" />
+              <CalendarPlus className="h-5 w-5 text-primary-text" />
               Add the crew calendar to yours
             </h2>
             <p className="text-sm text-muted-foreground mt-1">
@@ -1610,7 +1646,7 @@ function YourTickets() {
       header={<>
             <div>
               <h2 className="font-semibold text-lg flex items-center gap-2">
-                <LifeBuoy className="h-5 w-5 text-primary" />
+                <LifeBuoy className="h-5 w-5 text-primary-text" />
                 Your support tickets
               </h2>
               <p className="text-sm text-muted-foreground mt-1">
@@ -1779,7 +1815,7 @@ function SkillPicker({ label, options, value, onChange, disabled }: {
               aria-pressed={on}
               className={cn(
                 'rounded-full border px-3 py-1 text-xs font-medium transition-colors disabled:opacity-50',
-                on ? 'border-primary bg-primary/15 text-primary' : 'bg-card hover:bg-muted/60',
+                on ? 'border-primary bg-primary/15 text-primary-text' : 'bg-card hover:bg-muted/60',
               )}
             >
               {opt}

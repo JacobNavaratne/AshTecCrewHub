@@ -86,7 +86,7 @@ export default function KeyboardShortcuts({ shortcuts }: { shortcuts: Shortcut[]
       <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
       <div className="relative w-full max-w-md rounded-2xl border bg-background p-5 shadow-2xl">
         <div className="mb-4 flex items-center gap-2">
-          <Keyboard className="h-5 w-5 text-primary" />
+          <Keyboard className="h-5 w-5 text-primary-text" />
           <h2 className="text-lg font-semibold">Keyboard shortcuts</h2>
         </div>
         <dl className="space-y-2 text-sm">

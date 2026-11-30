@@ -150,13 +150,13 @@ export default function AdminMcp() {
 
       <section className="rounded-2xl border bg-card p-5">
         <div className="flex flex-wrap items-center gap-3">
-          <span className={cn('inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium', data.enabled ? 'bg-emerald-500/15 text-emerald-300' : 'bg-muted text-muted-foreground')}>
+          <span className={cn('inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium', data.enabled ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300' : 'bg-muted text-muted-foreground')}>
             <span className={cn('h-2 w-2 rounded-full', data.enabled ? 'bg-emerald-400' : 'bg-muted-foreground')} />
             {data.enabled ? 'MCP server on' : 'MCP server off'}
           </span>
           <span className="text-xs text-muted-foreground">{data.toolCount} tools</span>
           <span className="text-xs text-muted-foreground">{data.callsToday} calls today</span>
-          {data.failuresToday > 0 && <span className="text-xs text-amber-300">{data.failuresToday} failed</span>}
+          {data.failuresToday > 0 && <span className="text-xs text-amber-600 dark:text-amber-300">{data.failuresToday} failed</span>}
           {data.envToken && <Badge variant="outline" className="text-xs">MCP_TOKEN also set on the server</Badge>}
         </div>
 

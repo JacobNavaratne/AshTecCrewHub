@@ -33,6 +33,9 @@
     --card: 0 0% 100%;
     --card-foreground: 230 20% 10%;
     --primary: 36 95% 50%;
+    /* Ticket b3afe620: accent text on cream. The bright amber fill stays for
+       buttons; text that sits on the page background uses this darker tone. */
+    --primary-text: 36 90% 32%;
     --primary-foreground: 230 30% 8%;
     --secondary: 40 12% 93%;
     --secondary-foreground: 230 20% 10%;
@@ -83,6 +86,7 @@
     --card: 230 20% 9%;
     --card-foreground: 40 20% 94%;
     --primary: 38 96% 56%;
+    --primary-text: 38 96% 56%;
     --primary-foreground: 230 30% 7%;
     --secondary: 230 16% 14%;
     --secondary-foreground: 40 20% 94%;

@@ -190,14 +190,14 @@ export default function Home() {
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
           <div className="flex flex-col items-start gap-6">
             <Reveal>
-              <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary-text">
                 <Sparkles className="h-3.5 w-3.5" />
                 {SCHOOL}
               </span>
             </Reveal>
             <Reveal delay={0.05}>
               <h1 className="text-balance text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
-                We run the <span className="text-primary">show</span>.
+                We run the <span className="text-primary-text">show</span>.
               </h1>
             </Reveal>
             <Reveal delay={0.1}>
@@ -228,7 +228,7 @@ export default function Home() {
                     { v: stats.dates, l: 'dates in the diary' },
                   ].map((s) => (
                     <div key={s.l}>
-                      <dt className="text-3xl font-extrabold tracking-tight text-primary">{s.v}</dt>
+                      <dt className="text-3xl font-extrabold tracking-tight text-primary-text">{s.v}</dt>
                       <dd className="text-xs uppercase tracking-wider text-muted-foreground">{s.l}</dd>
                     </div>
                   ))}
@@ -267,12 +267,12 @@ export default function Home() {
             <Reveal>
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary-text">
                     <Clock className="h-3.5 w-3.5" /> Up next
                   </span>
                   <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">On soon</h2>
                 </div>
-                <Link to="/calendar" className="text-sm font-medium text-primary hover:underline">Full calendar →</Link>
+                <Link to="/calendar" className="text-sm font-medium text-primary-text hover:underline">Full calendar →</Link>
               </div>
             </Reveal>
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -288,7 +288,7 @@ export default function Home() {
                     <p className="mt-2 font-semibold leading-tight">{e.title}</p>
                     {e.showNames.length > 0 && <p className="mt-0.5 text-xs text-muted-foreground">{e.showNames.join(', ')}</p>}
                     <p className="mt-3 flex items-center gap-1.5 text-sm font-medium">
-                      <CalendarDays className="h-4 w-4 text-primary" /> {shortDate(e.date)}
+                      <CalendarDays className="h-4 w-4 text-primary-text" /> {shortDate(e.date)}
                     </p>
                     {e.meetTime && (
                       <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -310,12 +310,12 @@ export default function Home() {
             <Reveal>
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary-text">
                     <Clapperboard className="h-3.5 w-3.5" /> This season
                   </span>
                   <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">What we are building</h2>
                 </div>
-                <Link to="/productions" className="text-sm font-medium text-primary hover:underline">All productions →</Link>
+                <Link to="/productions" className="text-sm font-medium text-primary-text hover:underline">All productions →</Link>
               </div>
             </Reveal>
             <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -328,7 +328,7 @@ export default function Home() {
                     {s.performances.length > 0 ? (
                       <div className="flex flex-wrap gap-1.5">
                         {s.performances.slice(0, 4).map((d) => (
-                          <span key={d} className="rounded-full border border-pink-500/30 bg-pink-500/10 px-2.5 py-1 text-xs font-medium text-pink-400">
+                          <span key={d} className="rounded-full border border-pink-500/30 bg-pink-500/10 px-2.5 py-1 text-xs font-medium text-pink-700 dark:text-pink-400">
                             {shortDate(d)}
                           </span>
                         ))}
@@ -357,7 +357,7 @@ export default function Home() {
               <Reveal key={t.title} delay={(i % 3) * 0.06}>
                 <div className="h-full rounded-2xl border bg-card p-5 transition-colors hover:border-primary/40">
                   <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-primary/25 bg-primary/10">
-                    <t.icon className="h-5 w-5 text-primary" />
+                    <t.icon className="h-5 w-5 text-primary-text" />
                   </span>
                   <h3 className="font-semibold">{t.title}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t.body}</p>
@@ -375,7 +375,7 @@ export default function Home() {
             <div className="rounded-3xl border bg-card p-6 sm:p-10">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary-text">
                     <Star className="h-3.5 w-3.5" /> Departments
                   </span>
                   <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">Pick your corner of the stage.</h2>
@@ -390,7 +390,7 @@ export default function Home() {
               <div className="mt-8 flex flex-wrap gap-2.5">
                 {ROLES.map((r) => (
                   <span key={r} className="inline-flex items-center gap-2 rounded-xl border bg-background px-4 py-2.5 text-sm font-medium">
-                    <Music className="h-4 w-4 text-primary" /> {r}
+                    <Music className="h-4 w-4 text-primary-text" /> {r}
                   </span>
                 ))}
               </div>
@@ -411,7 +411,7 @@ export default function Home() {
             {STEPS.map((s, i) => (
               <Reveal key={s.n} delay={i * 0.06}>
                 <div className="h-full rounded-2xl border bg-card p-5">
-                  <span className="font-mono text-sm text-primary">{s.n}</span>
+                  <span className="font-mono text-sm text-primary-text">{s.n}</span>
                   <h3 className="mt-2 font-semibold">{s.title}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
                 </div>
@@ -427,7 +427,7 @@ export default function Home() {
           <Reveal>
             <div className="grid gap-6 rounded-3xl border border-primary/25 bg-primary/[0.04] p-6 sm:p-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
               <div>
-                <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary-text">
                   <CalendarDays className="h-3.5 w-3.5" /> No account needed
                 </span>
                 <h2 className="mt-4 text-balance text-3xl font-bold tracking-tight sm:text-4xl">
@@ -450,7 +450,7 @@ export default function Home() {
               <ul className="space-y-2.5 text-sm">
                 {['Every rehearsal and performance', 'Date and meet time for each', 'Which show it belongs to', 'Hidden events never listed'].map((f) => (
                   <li key={f} className="flex items-start gap-2.5 rounded-xl border bg-card/60 px-3.5 py-2.5">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary-text" />
                     {f}
                   </li>
                 ))}

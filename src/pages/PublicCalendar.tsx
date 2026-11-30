@@ -81,7 +81,14 @@ export default function PublicCalendar() {
   const upcoming = grouped.filter(([date]) => date >= today);
   const past = grouped.filter(([date]) => date < today).reverse();
 
-  const Row = ({ e }: { e: PublicEvent }) => (
+  const Row = ({ e }: { e: PublicEvent }) => {
+    // Ticket 0fba62bd: some events carry their uncertainty in the title
+    // ("Rehearsal - time TBC") and show no time at all, which just looks like a
+    // missing field. Say it out loud instead.
+    const tbc = /\s*[-–—:]\s*time\s*(to be confirmed|tbc)\s*$/i;
+    const title = e.title.replace(tbc, '');
+    const timeKnown = !!(e.startTime || e.endTime);
+    return (
     <li
       className={
         'rounded-xl border p-3.5 ' +
@@ -90,14 +97,18 @@ export default function PublicCalendar() {
           : 'border-sky-500/30 bg-sky-500/5')
       }
     >
-      <p className="font-semibold leading-tight">{e.title}</p>
+      <p className="font-semibold leading-tight">{title}</p>
       <p className="text-xs text-muted-foreground mt-0.5">
         {e.subtype || e.type}
         {e.showNames.length > 0 && ` · ${e.showNames.join(', ')}`}
       </p>
-      {(e.startTime || e.endTime) && (
+      {timeKnown ? (
         <p className="text-xs text-muted-foreground mt-1.5 flex items-center gap-1.5 font-mono">
-          <span className="text-primary">●</span> {formatEventTimeRange(e.startTime, e.endTime)}
+          <span className="text-primary-text">●</span> {formatEventTimeRange(e.startTime, e.endTime)}
+        </p>
+      ) : (
+        <p className="text-xs text-muted-foreground mt-1.5 flex items-center gap-1.5">
+          <Clock className="h-3.5 w-3.5 shrink-0" /> Time to be confirmed
         </p>
       )}
       {e.meetTime && (
@@ -106,7 +117,8 @@ export default function PublicCalendar() {
         </p>
       )}
     </li>
-  );
+    );
+  };
 
   const Section = ({ title, rows, muted }: { title: string; rows: readonly (readonly [string, PublicEvent[]])[]; muted?: boolean }) =>
     rows.length === 0 ? null : (
@@ -117,7 +129,7 @@ export default function PublicCalendar() {
             <div className="flex items-baseline gap-2">
               <h3 className="text-lg font-bold tracking-tight">{niceDate(date)}</h3>
               {date === today && (
-                <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-medium text-primary">
+                <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-medium text-primary-text">
                   Today
                 </span>
               )}
@@ -137,9 +149,11 @@ export default function PublicCalendar() {
 
   return (
     <PublicLayout>
-      <main className="mx-auto max-w-3xl px-4 pt-10 pb-24 space-y-10">
+      {/* Ticket d7884244: PublicLayout already renders the page landmark, so this
+          was a second nested <main>. */}
+      <div className="mx-auto max-w-3xl px-4 pt-10 pb-24 space-y-10">
         <div className="space-y-3">
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary-text">
             <CalendarDays className="h-3.5 w-3.5" />
             Public calendar
           </span>
@@ -148,7 +162,7 @@ export default function PublicCalendar() {
           </h1>
           <p className="text-lg leading-relaxed text-muted-foreground max-w-prose">
             Every rehearsal and performance for {SCHOOL}, open to everyone. No account needed. If you are on the
-            crew, <a href="/" className="text-primary underline underline-offset-4">sign in</a> for full details,
+            crew, <a href="/" className="text-primary-text underline underline-offset-4">sign in</a> for full details,
             response deadlines and what to bring.
           </p>
         </div>
@@ -185,7 +199,8 @@ export default function PublicCalendar() {
             </p>
           </div>
           <Button asChild className="rounded-full px-5">
-            <a href="/">Sign in</a>
+            {/* Ticket 3c9c5b9c: this went to the home page, not the sign-in page. */}
+              <a href="/signin">Sign in</a>
           </Button>
         </div>
 
@@ -194,7 +209,7 @@ export default function PublicCalendar() {
           This page shows dates and meet times only. Full event details, including descriptions and response
           deadlines, are for signed-in crew.
         </p>
-      </main>
+      </div>
     </PublicLayout>
   );
 }

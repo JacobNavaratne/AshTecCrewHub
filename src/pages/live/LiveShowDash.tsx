@@ -93,6 +93,14 @@ const fmt = (ms: number) => {
 const wallClock = (now: number) =>
   new Date(now).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
+/**
+ * Ticket 1e3943fa: a photo of a show screen showing "20:14" is undatable, and
+ * a screen in the wings can sit on the same board for a whole run. The date is
+ * now part of the clock.
+ */
+const wallDay = (now: number) =>
+  new Date(now).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+
 const elapsedOf = (b: Board, now: number) => {
   const base = Number(b.timerElapsedMs ?? 0);
   if (b.timerMode === 'running' && b.timerStartAt) {
@@ -104,7 +112,14 @@ const elapsedOf = (b: Board, now: number) => {
 
 const clockTime = (iso: string | null) => {
   if (!iso) return '';
-  try { return new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); } catch { return ''; }
+  try {
+    const d = new Date(iso);
+    const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    /* Ticket 1e3943fa: anything that did not happen today carries its date, so
+       an older line in the chat can't be mistaken for one from tonight. */
+    if (d.toDateString() === new Date().toDateString()) return time;
+    return `${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${time}`;
+  } catch { return ''; }
 };
 
 const platformOf = () => {
@@ -247,8 +262,11 @@ function EnableScreen({ showName, onEnabled, onExit, you }: {
             This device will show the live board{showName ? ` for ${showName}` : ''}. An admin confirms it with their cat-login PIN.
           </p>
           {you && (
+            /* Ticket 5c2b4038: this said there was nothing to fill in while the
+               form sat right underneath it. It now says what is actually true:
+               you still need an admin's PIN. */
             <p className="mx-auto max-w-sm text-xs leading-relaxed text-[#7e7a86]">
-              You’re signed in as {you}, so there is nothing here for you to fill in: only an admin can set a screen up.
+              You’re signed in as {you}. Pick yourself as the admin, then enter your own cat-login PIN to confirm this screen.
             </p>
           )}
         </div>
@@ -323,6 +341,9 @@ function UnlockModal({ onClose, onUnlocked }: { onClose: () => void; onUnlocked:
         </div>
         <h2 className="text-xl font-black text-[#f8f3ea]">Unlock the controls</h2>
         <p className="text-xs leading-relaxed text-[#9a94a1]">Pick an admin and enter their cat-login PIN. A second admin can unlock too.</p>
+        {/* Ticket 0247d3b8: the board asked for a PIN and never said where one
+            comes from, so on a fresh crew nobody could get in. */}
+        <p className="text-[11px] leading-relaxed text-[#7d7787]">No PIN yet? Set one in the hub: My settings &rarr; Emergency sign-in (cat). It is the same PIN.</p>
         <select value={memberId} onChange={(e) => { setMemberId(e.target.value); setErr(''); }} autoFocus className={field}>
           <option value="">Select an admin…</option>
           {admins.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
@@ -587,7 +608,7 @@ function BoardView({
                 as the elapsed show clock - "we are twenty minutes behind" is a
                 question about the wall clock, not about the timer. */}
             <p className="text-[10px] uppercase tracking-[0.4em] text-[#7e7a86]">
-              <span className="hidden sm:inline">Time · </span>
+              <span className="hidden sm:inline">{wallDay(now)} · </span>
               <span className="font-mono tabular-nums text-[#c9c3cf]">{wallClock(now)}</span>
             </p>
             <p className="text-[10px] uppercase tracking-[0.4em] text-[#7e7a86]">Show clock</p>
@@ -877,15 +898,22 @@ function ControlPanel({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 border-t border-[#1e232d] pt-3">
-          <Button size="sm" variant="outline" disabled={board.currentSceneIndex <= 0} onClick={() => void control('scene', { sceneIndex: board.currentSceneIndex - 1 })}>
+          {/* Ticket 8f366ed0: with no running order, Prev and Next looked
+              live but did nothing. They are disabled now, and the panel says
+              where the scenes come from. */}
+          <Button size="sm" variant="outline" title="Previous scene" disabled={scenes.length === 0 || board.currentSceneIndex <= 0} onClick={() => void control('scene', { sceneIndex: board.currentSceneIndex - 1 })}>
             <ChevronLeft className="h-4 w-4" />Prev
           </Button>
           {board.timerMode === 'running'
             ? <Button size="sm" variant="outline" onClick={() => void control('pause')}><Pause className="h-4 w-4 mr-1" />Pause</Button>
             : <Button size="sm" variant="outline" onClick={() => void control('start')}><Play className="h-4 w-4 mr-1" />Start</Button>}
           <Button size="sm" variant="outline" onClick={() => void control('reset')}><RotateCcw className="h-4 w-4 mr-1" />Reset clock</Button>
-          <Button size="sm" variant="outline" onClick={() => void control('scene', { sceneIndex: board.currentSceneIndex + 1 })}>Next<ChevronRight className="h-4 w-4" /></Button>
-          <span className="ml-auto text-xs text-[#525b6c]">Space play/pause · ← → scene · Esc close</span>
+          <Button size="sm" variant="outline" title="Next scene" disabled={scenes.length === 0 || board.currentSceneIndex >= scenes.length - 1} onClick={() => void control('scene', { sceneIndex: board.currentSceneIndex + 1 })}>Next<ChevronRight className="h-4 w-4" /></Button>
+          <span className="ml-auto text-xs text-[#525b6c]">
+            {scenes.length === 0
+              ? 'No scenes yet. Add the running order in Live Show Setup.'
+              : `Scene ${Math.min(scenes.length, board.currentSceneIndex + 1)} of ${scenes.length} · Space play/pause · ← → scene · Esc close`}
+          </span>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -1244,7 +1272,11 @@ export default function LiveShowDash() {
       {phase === 'enable' && (
         <DashTopBar title={title} subtitle={subtitle} right={
           isAdmin && phase === 'enable' ? (
-            <Button size="sm" variant="outline" onClick={() => navigate('/admin/live-show')}>
+            /* Ticket bf3ceae0: variant="outline" was white text on a white
+               button, because it inherits the page's cream and paints
+               bg-background, which is near-white in light mode. */
+            <Button size="sm" variant="outline" onClick={() => navigate('/admin/live-show')}
+              className="border-[#f3ece1]/25 bg-[#141017] text-[#f8f3ea] hover:bg-[#1e232d] hover:text-white">
               <Settings2 className="h-4 w-4 mr-1.5" />Show Setup
             </Button>
           ) : undefined
@@ -1270,6 +1302,19 @@ export default function LiveShowDash() {
           canSend={!!cred || isAdmin}
           onSend={sendBoardChat}
         />
+      )}
+
+      {phase === 'board' && board && isAdmin && (
+        /* Ticket 6913e8e3: three presses of the space bar is the only way in,
+           and nothing on the glass told an admin that. */
+        <div className="flex items-center justify-end gap-2 border-t border-[#d9ab6c]/25 bg-[#0b0a0e]/90 px-4 py-1">
+          <span className="hidden text-[10px] uppercase tracking-[0.28em] text-[#7e7a86] sm:inline">Space × 3 to unlock</span>
+          <button type="button"
+            onClick={() => { setCreds([]); setUnlock(true); }}
+            className="flex min-h-[28px] items-center gap-1.5 rounded-full border border-[#d9ab6c]/40 px-3 text-[10px] uppercase tracking-[0.22em] text-[#d9ab6c] outline-none transition-colors hover:bg-[#d9ab6c]/10 hover:text-[#f6e3c4] focus-visible:ring-2 focus-visible:ring-[#d9ab6c]">
+            <Lock className="h-3 w-3" />Unlock controls
+          </button>
+        </div>
       )}
 
       {board && !board.open && phase === 'board' && (

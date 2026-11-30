@@ -53,6 +53,8 @@ export const spentOn = (owned: string[]) =>
 export type Wallet = {
   coins: number;
   earned: number;
+  /** Coins an admin gave by hand (ticket 32a4a816). */
+  gift: number;
   spent: number;
   owned: string[];
   equipped: string;
@@ -76,15 +78,36 @@ export async function readWallet(memberId: string): Promise<Wallet> {
   const [row, counts] = await Promise.all([walletRow(memberId), helpfulCounts(memberId)]);
   const owned = knownOwned(row.owned);
   const equipped = owned.includes(String(row.equipped ?? '')) ? String(row.equipped) : '';
-  const earned = WELCOME_COINS + coinsFor(counts);
+  const gift = Math.max(0, Number(row.bonus ?? 0) || 0);
+  const earned = WELCOME_COINS + coinsFor(counts) + gift;
   const spent = spentOn(owned);
   return {
     coins: Math.max(0, earned - spent),
     earned,
+    gift,
     spent,
     owned,
     equipped,
     costumes: COSTUMES,
     counts,
   };
+}
+
+
+/**
+ * Ticket 32a4a816: an admin handing coins over by hand.
+ *
+ * The balance itself is still counted from what the member actually did, so the
+ * only thing stored here is the gift, and it can be taken back by passing a
+ * negative amount (the clamp stops a wallet going into the negative).
+ */
+export async function grantCoins(memberId: string, amount: number, note: string) {
+  const row = await walletRow(memberId);
+  const current = Math.max(0, Number(row.bonus ?? 0) || 0);
+  const bonus = Math.max(0, current + amount);
+  await zite.catWallets.update({ id: String(row.id), record: { bonus } });
+  // The note is carried through to the toast the admin sees; there is no
+  // activity log table for it, so it is not stored.
+  void note;
+  return readWallet(memberId);
 }

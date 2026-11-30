@@ -11,6 +11,7 @@ import PublicProductions from './pages/public/Productions';
 import PublicAbout from './pages/public/About';
 import PublicJoin from './pages/public/Join';
 import PublicSignIn from './pages/public/SignIn';
+import NotFound from './pages/NotFound';
 import PublicApps from './pages/public/Apps';
 import PublicPrivacy from './pages/public/Privacy';
 import Home from './pages/Home';
@@ -77,7 +78,7 @@ applyChoice();
 applyFont(getFont());
 
 const Spinner = () => (
-  <div className="min-h-screen flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+  <div className="min-h-screen flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary-text" /></div>
 );
 
 function SignedIn() {
@@ -172,7 +173,7 @@ function SignedIn() {
           {me.isAdmin && <Route path="/admin/mcp" element={<AdminMcp />} />}
           {me.isAdmin && <Route path="/admin/live-show" element={<LiveShowAdmin />} />}
           {me.isAdmin && <Route path="/admin/support/:ticketId" element={<Ticket />} />}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </MeContext.Provider>
@@ -222,7 +223,7 @@ function SignedOut() {
       <Route path="/opencode" element={<OpenCode />} />
       <Route path="/github" element={<Navigate to="https://github.com/JacobNavaratne/AshTecCrewHub" replace />} />
       <Route path="/gh" element={<Navigate to="https://github.com/JacobNavaratne/AshTecCrewHub" replace />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFound signedOut />} />
     </Routes>
   );
 }

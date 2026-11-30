@@ -121,7 +121,7 @@ export default function LogsDialog({ open, onClose }: { open: boolean; onClose: 
                   </td>
                   <td className="whitespace-nowrap px-3 py-2">
                     {r.method === 'view'
-                      ? <Badge variant="outline" className="border-primary/30 text-primary">view</Badge>
+                      ? <Badge variant="outline" className="border-primary/30 text-primary-text">view</Badge>
                       : r.status
                         ? <Badge variant="outline" className={r.status >= 400 ? 'border-red-500/40 text-red-700 dark:text-red-400' : 'border-emerald-500/40 text-emerald-700 dark:text-emerald-400'}>{r.status}</Badge>
                         : <Badge variant="outline">ok</Badge>}
@@ -186,7 +186,7 @@ function DeployBox({ onDeployed }: { onDeployed: () => void }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="flex items-center gap-2 text-sm font-medium">
-            <Rocket className="h-4 w-4 text-primary" />Deploy
+            <Rocket className="h-4 w-4 text-primary-text" />Deploy
           </p>
           <p className="mt-1 max-w-xl text-xs text-muted-foreground">
             Fetches main, applies the schema, builds and restarts. The same script the MCP <span className="font-mono">deploy</span> tool runs, so this and that cannot drift.

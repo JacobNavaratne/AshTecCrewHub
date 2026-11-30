@@ -62,6 +62,11 @@ export function say(title: string, body?: string): Promise<boolean> {
 export default function DialogHost() {
   const [request, setRequest] = useState<Request | null>(pending);
   const confirmRef = useRef<HTMLButtonElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  // Ticket e4f144e6: a dialog has to take focus when it opens and give it back
+  // to whatever opened it, otherwise keyboard users are left listening to the
+  // page behind it.
+  const openerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const fn = (r: Request | null) => setRequest(r);
@@ -74,8 +79,22 @@ export default function DialogHost() {
 
   useEffect(() => {
     if (!request) return;
+    openerRef.current = document.activeElement as HTMLElement | null;
     confirmRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Tab') {
+        // Keep Tab inside the panel: the page behind is inert as far as this
+        // dialog is concerned.
+        const focusable = panelRef.current?.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        );
+        if (!focusable || focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        return;
+      }
       if (e.key !== 'Escape' && e.key !== 'Enter') return;
       e.preventDefault();
       // Capture phase, and stop it here: a dialog underneath is also listening
@@ -84,7 +103,10 @@ export default function DialogHost() {
       close(e.key === 'Enter');
     };
     window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      openerRef.current?.focus?.();
+    };
   });
 
   function close(ok: boolean) {
@@ -113,7 +135,7 @@ export default function DialogHost() {
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
         onClick={() => close(false)}
       />
-      <div className="relative w-full max-w-md rounded-[var(--radius)] border border-border bg-card p-6 shadow-2xl">
+      <div ref={panelRef} className="relative w-full max-w-md rounded-[var(--radius)] border border-border bg-card p-6 shadow-2xl">
         <h2 id="dialog-title" className="text-lg font-semibold text-card-foreground">
           {request.title}
         </h2>

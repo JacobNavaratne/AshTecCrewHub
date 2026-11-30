@@ -53,7 +53,7 @@ export default function PresenceBanner({ hide }: { hide?: boolean }) {
           )}
         </span>
       ) : (
-        <span className="flex items-center gap-1.5 text-sm text-primary">
+        <span className="flex items-center gap-1.5 text-sm text-primary-text">
           <DoorOpen className="h-4 w-4" />Sign in
         </span>
       )}

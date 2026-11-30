@@ -58,7 +58,7 @@ export default function Productions() {
     <PublicLayout>
       <section className="px-4 pb-10 pt-14 sm:pt-20">
         <div className="mx-auto max-w-6xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary-text">
             <Clapperboard className="h-3.5 w-3.5" /> Productions
           </span>
           <h1 className="mt-4 text-balance text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl">
@@ -66,7 +66,7 @@ export default function Productions() {
           </h1>
           <p className="mt-4 max-w-prose text-lg leading-relaxed text-muted-foreground">
             Every production {SCHOOL} is running, with the dates we are on stage. Rehearsal dates live on the
-            {' '}<Link to="/calendar" className="text-primary underline underline-offset-4">public calendar</Link>.
+            {' '}<Link to="/calendar" className="text-primary-text underline underline-offset-4">public calendar</Link>.
           </p>
         </div>
       </section>
@@ -77,7 +77,7 @@ export default function Productions() {
 
           {shows !== null && shows.length === 0 && (
             <div className="rounded-3xl border bg-card p-10 text-center">
-              <Sparkles className="mx-auto h-8 w-8 text-primary" />
+              <Sparkles className="mx-auto h-8 w-8 text-primary-text" />
               <p className="mt-3 font-semibold">The next season is being planned</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Productions will appear here once they are confirmed.
@@ -95,7 +95,7 @@ export default function Productions() {
                   {s.description && <p className="mt-3 max-w-prose leading-relaxed text-muted-foreground">{s.description}</p>}
                   <div className="mt-5 flex flex-wrap gap-2 text-sm">
                     <span className="inline-flex items-center gap-1.5 rounded-full border bg-background px-3 py-1.5">
-                      <Ticket className="h-4 w-4 text-pink-400" /> {perfCount(list)} performance{perfCount(list) === 1 ? '' : 's'}
+                      <Ticket className="h-4 w-4 text-pink-700 dark:text-pink-400" /> {perfCount(list)} performance{perfCount(list) === 1 ? '' : 's'}
                     </span>
                     <span className="inline-flex items-center gap-1.5 rounded-full border bg-background px-3 py-1.5">
                       <Clock className="h-4 w-4 text-sky-700 dark:text-sky-400" /> {rehearsalCount(list)} rehearsal{rehearsalCount(list) === 1 ? '' : 's'}
@@ -110,7 +110,7 @@ export default function Productions() {
                     <ul className="mt-3 space-y-2">
                       {perfs.map((e) => (
                         <li key={e.id} className="flex items-start gap-2.5 rounded-xl border border-pink-500/25 bg-pink-500/5 px-3.5 py-2.5">
-                          <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-pink-400" />
+                          <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-pink-700 dark:text-pink-400" />
                           <div>
                             <p className="text-sm font-medium">{longDate(e.date!)}</p>
                             <p className="text-xs text-muted-foreground">

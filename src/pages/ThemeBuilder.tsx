@@ -103,7 +103,7 @@ function ThemeBuilder() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold flex items-center gap-2">
-            <PaletteIcon className="h-6 w-6 text-primary" /> Themes
+            <PaletteIcon className="h-6 w-6 text-primary-text" /> Themes
           </h1>
           <p className="text-muted-foreground">
             Five looks taken off the pins, plus the original. Each one changes the shell, the cards
@@ -137,7 +137,7 @@ function ThemeBuilder() {
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold">{t.name}</span>
-                {selected && <Check className="h-4 w-4 text-primary" />}
+                {selected && <Check className="h-4 w-4 text-primary-text" />}
               </div>
               <p className="mt-1 text-sm text-muted-foreground">{t.blurb}</p>
               <p className="mt-2 text-xs text-muted-foreground/80">{t.from}</p>

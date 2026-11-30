@@ -23,7 +23,7 @@ export default function MemberAvatar({ url, firstName, lastName, size = 'md', cl
 }) {
   const [broken, setBroken] = useState(false);
   const base = cn(
-    'shrink-0 rounded-full bg-primary/15 text-primary font-semibold flex items-center justify-center',
+    'shrink-0 rounded-full bg-primary/15 text-primary-text font-semibold flex items-center justify-center',
     SIZES[size],
     className,
   );

@@ -79,7 +79,7 @@ export default function ServerDiagnostics() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight">
-            <ServerCog className="h-6 w-6 text-primary" />
+            <ServerCog className="h-6 w-6 text-primary-text" />
             Server diagnostics
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">

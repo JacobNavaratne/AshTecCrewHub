@@ -30,7 +30,7 @@ export default function Join() {
           style={{ background: 'radial-gradient(closest-side, rgba(236,55,80,0.35), transparent 70%)' }}
         />
         <div className="relative mx-auto max-w-6xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary-text">
             <UserPlus className="h-3.5 w-3.5" /> Join the crew
           </span>
           <h1 className="mt-4 max-w-3xl text-balance text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl">
@@ -60,7 +60,7 @@ export default function Join() {
             {OFFER.map((o) => (
               <div key={o.title} className="flex gap-4 rounded-2xl border bg-card p-5">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10">
-                  <o.icon className="h-5 w-5 text-primary" />
+                  <o.icon className="h-5 w-5 text-primary-text" />
                 </span>
                 <div>
                   <h3 className="font-semibold">{o.title}</h3>
@@ -78,7 +78,7 @@ export default function Join() {
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             {STEPS.map((s, i) => (
               <div key={s.n} className="rounded-2xl border bg-card p-5">
-                <span className="font-mono text-sm text-primary">{s.n}</span>
+                <span className="font-mono text-sm text-primary-text">{s.n}</span>
                 <h3 className="mt-2 font-semibold">{s.title}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
                 {i === 2 && (
@@ -115,7 +115,7 @@ export default function Join() {
             <ul className="space-y-2.5 text-sm">
               {['Open to every year group', 'No experience required', 'Pick the sessions you can make', 'Your data stays with the admins'].map((f) => (
                 <li key={f} className="flex items-start gap-2.5 rounded-xl border bg-card/60 px-3.5 py-2.5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary-text" />
                   {f}
                 </li>
               ))}

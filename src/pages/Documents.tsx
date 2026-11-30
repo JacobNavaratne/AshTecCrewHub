@@ -29,6 +29,9 @@ export default function Documents() {
   const [search, setSearch] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // Ticket 3056a700: nothing told you which fields were required, the link box
+  // was plain text, and the only feedback was a toast in the corner.
+  const [fieldErrors, setFieldErrors] = useState<{ title?: string; url?: string; people?: string }>({});
 
   const load = useCallback(async () => {
     try {
@@ -58,10 +61,17 @@ export default function Documents() {
   };
 
   const save = async () => {
-    if (!form.title.trim()) { toast.error('Give the document a name.'); return; }
-    if (!form.url.trim()) { toast.error('Paste the link to the document.'); return; }
+    const problems: typeof fieldErrors = {};
+    if (!form.title.trim()) problems.title = 'Give the document a name.';
+    const url = form.url.trim();
+    if (!url) problems.url = 'Paste the link to the document.';
+    else if (!/^https?:\/\/\S+$/i.test(url)) problems.url = 'The link needs to start with http:// or https:// so it opens for people.';
     if (form.audience !== 'crew' && form.memberIds.length === 0) {
-      toast.error('Pick who can see it, or share it with the whole crew.');
+      problems.people = 'Pick who can see it, or share it with the whole crew.';
+    }
+    setFieldErrors(problems);
+    if (Object.keys(problems).length > 0) {
+      toast.error('Check the highlighted fields.');
       return;
     }
     setBusy(true);
@@ -119,16 +129,21 @@ export default function Documents() {
         <section className="space-y-4 rounded-2xl border bg-card p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">{editingId ? 'Edit document' : 'New document'}</h2>
-            <Button variant="ghost" size="sm" onClick={() => { setComposing(false); setEditingId(''); }}>
+            <Button variant="ghost" size="sm" aria-label="Close without saving" title="Close without saving"
+              onClick={() => { setComposing(false); setEditingId(''); setFieldErrors({}); }}>
               <X className="h-4 w-4" />
             </Button>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="doc-title">Name</Label>
+              <Label htmlFor="doc-title">Name <span className="text-red-600 dark:text-red-400" aria-hidden="true">*</span></Label>
               <Input id="doc-title" value={form.title} maxLength={160} placeholder="Risk assessment - High School Musical"
-                onChange={(e) => setForm({ ...form, title: e.target.value })} />
+                required aria-required="true" aria-invalid={!!fieldErrors.title}
+                aria-describedby={fieldErrors.title ? 'doc-title-error' : undefined}
+                className={fieldErrors.title ? 'border-red-500' : undefined}
+                onChange={(e) => { setForm({ ...form, title: e.target.value }); setFieldErrors((f) => ({ ...f, title: undefined })); }} />
+              {fieldErrors.title && <p id="doc-title-error" className="text-xs text-red-600 dark:text-red-400">{fieldErrors.title}</p>}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="doc-cat">Category</Label>
@@ -138,10 +153,15 @@ export default function Documents() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="doc-url">Link</Label>
-            <Input id="doc-url" value={form.url} maxLength={1000} placeholder="https://…"
-              onChange={(e) => setForm({ ...form, url: e.target.value })} />
-            <p className="text-xs text-muted-foreground">Paste the address of the document. Only people who can see it here can open it from here.</p>
+            <Label htmlFor="doc-url">Link <span className="text-red-600 dark:text-red-400" aria-hidden="true">*</span></Label>
+            <Input id="doc-url" type="url" inputMode="url" autoComplete="url" value={form.url} maxLength={1000} placeholder="https://…"
+              required aria-required="true" aria-invalid={!!fieldErrors.url}
+              aria-describedby={fieldErrors.url ? 'doc-url-error' : 'doc-url-hint'}
+              className={fieldErrors.url ? 'border-red-500' : undefined}
+              onChange={(e) => { setForm({ ...form, url: e.target.value }); setFieldErrors((f) => ({ ...f, url: undefined })); }} />
+            {fieldErrors.url
+              ? <p id="doc-url-error" className="text-xs text-red-600 dark:text-red-400">{fieldErrors.url}</p>
+              : <p id="doc-url-hint" className="text-xs text-muted-foreground">Paste the address of the document, starting with https://. Only people who can see it here can open it from here.</p>}
           </div>
 
           <div className="space-y-1.5">
@@ -201,6 +221,7 @@ export default function Documents() {
                 </div>
               </div>
             )}
+            {fieldErrors.people && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.people}</p>}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -212,7 +233,7 @@ export default function Documents() {
         </section>
       )}
 
-      {error && <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
+      {error && <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600 dark:text-red-300">{error}</p>}
 
       {!data ? (
         <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-20 rounded-2xl" />)}</div>
@@ -230,7 +251,7 @@ export default function Documents() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 font-medium">
-                    <FileText className="h-4 w-4 shrink-0 text-primary" />
+                    <FileText className="h-4 w-4 shrink-0 text-primary-text" />
                     <span className="truncate">{d.title}</span>
                     {d.category && <Badge variant="outline" className="text-xs">{d.category}</Badge>}
                   </p>

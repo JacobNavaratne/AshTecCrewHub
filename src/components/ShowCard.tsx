@@ -101,10 +101,11 @@ export default function ShowCard({ show, events, reload }: { show: Show; events:
             <h2 className="text-xl font-bold">{show.name}</h2>
             {show.code && <Badge variant="outline" className="font-mono">{show.code}</Badge>}
             {!show.response && !locked && <Badge className="bg-primary text-primary-foreground">Respond</Badge>}
-            <Link to={`/show/${show.id}`} className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2">Workspace</Link>
+            {/* Ticket 25bd9b9a: a bare "Workspace" next to a show name reads as another status pill. It now says where it goes. */}
+            <Link to={`/show/${show.id}`} title={`Open ${show.name} workspace: mics, stage layout, call sheet`} className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2">Show workspace</Link>
           </div>
           {show.description && <p className="text-sm text-muted-foreground mt-1">{show.description}</p>}
-          <p className="text-xs text-muted-foreground font-mono mt-1">{dueLabel(show.dueDate, show.dueUnknown)}</p>
+          {dueLabel(show.dueDate, show.dueUnknown) && <p className="text-xs text-muted-foreground font-mono mt-1">{dueLabel(show.dueDate, show.dueUnknown)}</p>}
         </div>
         <div data-tour="show-respond" className="flex gap-1.5">
           {(['Yes', 'Maybe', 'No'] as const).map((r) => (

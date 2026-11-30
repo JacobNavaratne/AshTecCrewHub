@@ -13,7 +13,7 @@ import { Badge } from '@project/components/ui/badge';
 import { Input } from '@project/components/ui/input';
 import { Skeleton } from '@project/components/ui/skeleton';
 import { cn } from '@project/components/lib/utils';
-import { ArrowLeft, ClipboardList, Lightbulb, Package, Layers, NotebookPen, Timer, CalendarCheck, Lock, Plus, Trash2, Megaphone, Bell, Camera, MessageSquareHeart, DoorOpen, Search, Ticket, Pin, Printer, Tv, CalendarDays, Mic } from 'lucide-react';
+import { ArrowLeft, ClipboardList, Lightbulb, Package, Layers, NotebookPen, Timer, CalendarCheck, Lock, Plus, Trash2, Megaphone, Bell, Camera, MessageSquareHeart, DoorOpen, Search, Ticket, Pin, Printer, Tv, CalendarDays, Mic, MoreHorizontal } from 'lucide-react';
 import LiveShowAdmin from './admin/LiveShowAdmin';
 import AdminEvents from './admin/AdminEvents';
 
@@ -47,6 +47,8 @@ export default function ShowWorkspace() {
   const [ws, setWs] = useState<Ws | null>(null);
   const [media, setMedia] = useState<Media | null>(null);
   const [tab, setTab] = useState<Tab>('checklist');
+  // Ticket 9a7282a7: show-day tabs live behind a "More" toggle.
+  const [moreTabs, setMoreTabs] = useState(false);
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
@@ -129,14 +131,40 @@ export default function ShowWorkspace() {
         </div>
       </div>
 
+      {/* Ticket 9a7282a7: fifteen tabs in one row read as a wall of buttons.
+          The tabs you work a show with stay out; the ones used around show day
+          (photos, debrief, green room, lost property, box office) sit behind
+          "More", which opens by itself if you land on one of them. */}
       <div className="flex flex-wrap gap-2">
-        {tabs.map((t) => (
+        {tabs.filter((t) => !MEDIA_TABS.includes(t.id)).map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)}
             className={cn('px-3.5 py-2 rounded-xl border text-sm font-medium inline-flex items-center gap-1.5', tab === t.id ? 'bg-primary text-primary-foreground border-primary' : 'hover:bg-muted')}>
             <t.icon className="h-4 w-4" />{t.label}
           </button>
         ))}
+        <button
+          type="button"
+          onClick={() => setMoreTabs((v) => !v)}
+          aria-expanded={moreTabs || MEDIA_TABS.includes(tab)}
+          aria-controls="more-tabs"
+          className={cn('px-3.5 py-2 rounded-xl border text-sm font-medium inline-flex items-center gap-1.5',
+            MEDIA_TABS.includes(tab) ? 'bg-primary text-primary-foreground border-primary' : 'hover:bg-muted')}
+        >
+          <MoreHorizontal className="h-4 w-4" />
+          {moreTabs || MEDIA_TABS.includes(tab) ? 'Fewer tabs' : `More (${tabs.filter((t) => MEDIA_TABS.includes(t.id)).length})`}
+        </button>
       </div>
+
+      {(moreTabs || MEDIA_TABS.includes(tab)) && (
+        <div id="more-tabs" className="flex flex-wrap gap-2 -mt-2">
+          {tabs.filter((t) => MEDIA_TABS.includes(t.id)).map((t) => (
+            <button key={t.id} onClick={() => setTab(t.id)}
+              className={cn('px-3.5 py-2 rounded-xl border text-sm font-medium inline-flex items-center gap-1.5', tab === t.id ? 'bg-primary text-primary-foreground border-primary' : 'hover:bg-muted')}>
+              <t.icon className="h-4 w-4" />{t.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {tab === 'live' && ws.isAdmin && <LiveShowAdmin showId={showId} />}
       {tab === 'events' && ws.isAdmin && <AdminEvents showId={showId} />}
@@ -322,7 +350,7 @@ function Mics({ ws, act }: { ws: Ws; act: ActFn }) {
             disabled={!ws.isAdmin || c === cast}
             onClick={() => act(() => setMicCast({ showId: ws.show.id, cast: c }), `Stage board is on ${nameOf(c)}`)}
             className={cn('rounded-full border px-3 py-1 text-sm transition disabled:opacity-100',
-              c === cast ? 'border-primary bg-primary/15 text-primary font-medium' : 'border-border text-muted-foreground hover:border-primary/50')}
+              c === cast ? 'border-primary bg-primary/15 text-primary-text font-medium' : 'border-border text-muted-foreground hover:border-primary/50')}
           >
             {nameOf(c)}{c === cast ? ' · on stage' : ''}
           </button>
@@ -731,7 +759,7 @@ function GreenRoom({ media, act }: { media: Media; act: ActFn }) {
                 <div className="mt-1 text-xs text-muted-foreground">{g.byName} · {g.createdAt ? new Date(g.createdAt).toLocaleDateString('en-GB') : ''}</div>
               </div>
               <div className="flex shrink-0 items-center gap-1">
-                {media.canEdit && <button onClick={() => act(() => saveGreenRoomNote({ showId: media.showId, id: g.id, pinned: !g.pinned }))} title={g.pinned ? 'Unpin' : 'Pin'} className={cn('rounded p-1 hover:bg-muted', g.pinned ? 'text-primary' : 'text-muted-foreground')}><Pin className="h-3.5 w-3.5" /></button>}
+                {media.canEdit && <button onClick={() => act(() => saveGreenRoomNote({ showId: media.showId, id: g.id, pinned: !g.pinned }))} title={g.pinned ? 'Unpin' : 'Pin'} className={cn('rounded p-1 hover:bg-muted', g.pinned ? 'text-primary-text' : 'text-muted-foreground')}><Pin className="h-3.5 w-3.5" /></button>}
                 {(media.canDelete || g.createdBy === media.meId) && <button onClick={() => act(() => saveGreenRoomNote({ showId: media.showId, id: g.id, remove: true }))} className="rounded p-1 text-muted-foreground hover:text-red-700 dark:hover:text-red-400"><Trash2 className="h-3.5 w-3.5" /></button>}
               </div>
             </div>

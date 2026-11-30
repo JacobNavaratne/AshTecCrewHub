@@ -29,6 +29,10 @@ export default function Tutorial() {
   const nav = useNavigate();
   const [i, setI] = useState(0);
   const [open, setOpen] = useState(false);
+  // Ticket dad65888: the tour used to throw itself over the page on first load,
+  // dimming everything for eleven steps whether or not anyone wanted it. Now it
+  // offers itself in the corner and only covers the page once it is asked to.
+  const [ask, setAsk] = useState(false);
   const [rect, setRect] = useState<Rect | null>(null);
   const [missing, setMissing] = useState(false);
   // Phones get a docked card instead of one anchored beside the target.
@@ -70,6 +74,7 @@ export default function Tutorial() {
 
   const close = useCallback(() => {
     setOpen(false);
+    setAsk(false);
     localStorage.setItem(seenKey, '1');
   }, [seenKey]);
 
@@ -86,6 +91,7 @@ export default function Tutorial() {
   const start = useCallback(() => {
     const at = steps.findIndex((s) => s.path === loc.pathname);
     setI(at >= 0 ? at : 0);
+    setAsk(false);
     setOpen(true);
   }, [loc.pathname, steps]);
 
@@ -99,7 +105,7 @@ export default function Tutorial() {
     const at = steps.findIndex((s) => s.path === loc.pathname);
     if (at < 0) return;
     setI(at);
-    setOpen(true);
+    setAsk(true);
     // `steps` and `i` are deliberately not dependencies: this must fire once per
     // page, not on every re-render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -232,14 +238,14 @@ export default function Tutorial() {
   const card = (
     <div className="w-[min(20rem,calc(100vw-1.5rem))] max-h-[70vh] overflow-y-auto rounded-2xl border bg-card p-4 shadow-2xl space-y-3">
       <div className="space-y-1">
-        <p className="text-xs font-semibold text-primary tracking-wide uppercase">
-          Step {i + 1} of {steps.length}
+        <p className="text-xs font-semibold text-primary-text tracking-wide uppercase">
+          Tour · step {i + 1} of {steps.length}
         </p>
         <h2 className="font-semibold leading-snug">{step.title}</h2>
         <p className="text-sm text-muted-foreground leading-relaxed">{step.body}</p>
       </div>
       {waiting && (
-        <p className="text-xs text-primary flex items-center gap-1.5">
+        <p className="text-xs text-primary-text flex items-center gap-1.5">
           <MousePointerClick className="h-3.5 w-3.5 shrink-0" />
           {missing ? 'That control is not on this page, so use Next.' : 'Click the highlighted control to continue.'}
         </p>
@@ -269,6 +275,21 @@ export default function Tutorial() {
       >
         <HelpCircle className="h-4 w-4" />
       </Button>
+
+      {/* Ticket dad65888: a corner card, not a full-screen tour. It can be
+          ignored, and ignoring it is remembered. */}
+      {ask && !open && (
+        <div className="fixed bottom-20 left-1/2 z-[60] w-[min(21rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-2xl border bg-card p-4 shadow-2xl md:bottom-5">
+          <p className="text-sm font-semibold">Want the quick tour?</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {steps.length} short steps around the hub. You can leave it at any point, and the header question mark brings it back.
+          </p>
+          <div className="mt-3 flex items-center gap-2">
+            <Button size="sm" onClick={start}>Take the tour</Button>
+            <Button size="sm" variant="ghost" onClick={close}>Not now</Button>
+          </div>
+        </div>
+      )}
 
       {/*
         Portalled to <body>. The button lives in the header, which carries

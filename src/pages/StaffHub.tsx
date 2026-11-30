@@ -85,7 +85,9 @@ export default function StaffHub() {
   if (!data) return <div className="space-y-4">{[0, 1].map((i) => <Skeleton key={i} className="h-40 rounded-2xl" />)}</div>;
 
   return (
-    <div className="space-y-6 hc-stagger">
+    // Ticket 565a43df: the floating help pill and the cat sat on top of the
+    // last roster rows on a phone, so leave them a clear strip to hover in.
+    <div className="space-y-6 hc-stagger pb-24 lg:pb-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">The team</h1>
         <p className="text-sm text-muted-foreground">Hi {who} 👋</p>
@@ -124,7 +126,7 @@ export default function StaffHub() {
       <>
       {next && (
         <div className="rounded-2xl border bg-primary/10 border-primary/20 p-6">
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">Next event · {countdownLabel(next.daysUntil)}</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary-text">Next event · {countdownLabel(next.daysUntil)}</p>
           <p className="text-2xl font-bold mt-1">{next.title}</p>
           <p className="text-muted-foreground mt-1">
             {fmtDate(next.date, next.dateTbc)}
@@ -148,20 +150,29 @@ export default function StaffHub() {
       </div>
 
       <div className="rounded-2xl border overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Ticket 9a5bb002: the table is much wider than a laptop box, so say
+            so and show a scrollbar instead of silently clipping the headers. */}
+        <div className="-mt-px flex items-center justify-between gap-2 border-b bg-muted/30 px-3 py-1.5 text-xs text-muted-foreground">
+          <span>Roster · scroll sideways for more events</span>
+        </div>
+        <div className="hc-scroll-x overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b bg-muted/40 text-left">
-                <th className="sticky left-0 bg-muted/40 px-3 py-2 font-medium z-10 min-w-[9rem]">Student</th>
-                {events.slice(0, 12).map((e) => (
-                  <th key={e.id} className="px-3 py-2 font-medium whitespace-nowrap">
-                    <div>{e.title}</div>
-                    <div className="text-xs font-normal text-muted-foreground">
-                      {fmtDate(e.date, e.dateTbc)}
-                      {e.counts.notSet > 0 ? ` · ${e.counts.notSet} unanswered` : ''}
-                    </div>
+                <th scope="col" className="sticky left-0 bg-muted/40 px-3 py-2 font-medium z-10 min-w-[9rem]">Student</th>
+                {events.slice(0, 12).map((e) => {
+                  // Ticket 93a3bf9d: two "AshTec Club" columns and a bare
+                  // "Rehearsal - time TBC" were impossible to tell apart. The
+                  // date leads, the name follows, and the TBC suffix is gone.
+                  const bare = e.title.replace(/\s*[-\u2013\u2014:]\s*time\s*(to be confirmed|tbc)\s*$/i, '');
+                  return (
+                  <th key={e.id} scope="col" className="px-3 py-2 font-medium min-w-[6.5rem] max-w-[9rem] align-top">
+                    <div className="whitespace-nowrap">{fmtDate(e.date, e.dateTbc)}</div>
+                    <div className="text-xs font-normal text-muted-foreground">{bare}{e.dateTbc ? ' · time TBC' : ''}</div>
+                    {e.counts.notSet > 0 && <div className="text-xs font-normal text-muted-foreground">{e.counts.notSet} unanswered</div>}
                   </th>
-                ))}
+                  );
+                })}
               </tr>
             </thead>
             <tbody>
@@ -194,7 +205,7 @@ export default function StaffHub() {
                           tabIndex={0}
                           role="button"
                           aria-label={cell?.reason ? `${status ?? 'No answer'}: ${cell.reason}` : status ?? 'No answer'}
-                          className="group relative inline-flex cursor-pointer items-center justify-center p-1 -m-1 align-middle outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                          className="group relative inline-flex h-7 w-7 cursor-pointer items-center justify-center align-middle rounded outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <span className={`inline-block h-2.5 w-2.5 rounded-full ${dot}`} />
                           <span className="pointer-events-none invisible absolute left-1/2 top-full z-20 mt-1 w-max max-w-[220px] -translate-x-1/2 rounded-lg border bg-popover px-2 py-1 text-left text-xs leading-snug text-popover-foreground opacity-0 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100">

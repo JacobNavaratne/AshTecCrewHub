@@ -39,7 +39,7 @@ export default function Apps() {
     <PublicLayout>
       <section className="px-4 pb-8 pt-14 sm:pt-20">
         <div className="mx-auto max-w-4xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary-text">
             <Download className="h-3.5 w-3.5" /> Crew apps
           </span>
           <h1 className="mt-4 text-balance text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl">
@@ -56,7 +56,7 @@ export default function Apps() {
         <section className="px-4 pb-24">
           <div className="mx-auto max-w-md rounded-3xl border bg-card p-6 shadow-xl sm:p-8">
             <div className="mb-4 flex items-center gap-2">
-              <Lock className="h-5 w-5 text-primary" />
+              <Lock className="h-5 w-5 text-primary-text" />
               <h2 className="text-xl font-bold tracking-tight">Invite code</h2>
             </div>
             <p className="text-sm text-muted-foreground">These downloads are for the crew. Enter the code to continue.</p>
@@ -84,10 +84,10 @@ export default function Apps() {
                 onClick={() => setChoice(choice === 'wear' ? 'none' : 'wear')}
                 className={`rounded-3xl border p-6 text-left transition-colors ${choice === 'wear' ? 'border-primary bg-primary/[0.06]' : 'bg-card hover:border-primary/40'}`}
               >
-                <Watch className="h-7 w-7 text-primary" />
+                <Watch className="h-7 w-7 text-primary-text" />
                 <p className="mt-3 text-xl font-bold">Wear OS</p>
                 <p className="text-sm text-muted-foreground">A watch face for your next call. Sideload with adb — no Play Store.</p>
-                <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary">
+                <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary-text">
                   {choice === 'wear' ? 'Hide instructions' : 'Choose Wear OS'} <Check className={`h-4 w-4 ${choice === 'wear' ? '' : 'opacity-0'}`} />
                 </span>
               </button>
@@ -97,10 +97,10 @@ export default function Apps() {
                 onClick={() => setChoice(choice === 'mac' ? 'none' : 'mac')}
                 className={`rounded-3xl border p-6 text-left transition-colors ${choice === 'mac' ? 'border-primary bg-primary/[0.06]' : 'bg-card hover:border-primary/40'}`}
               >
-                <Apple className="h-7 w-7 text-primary" />
+                <Apple className="h-7 w-7 text-primary-text" />
                 <p className="mt-3 text-xl font-bold">macOS</p>
                 <p className="text-sm text-muted-foreground">The whole crew hub in a real Mac app, plus a live menu-bar countdown.</p>
-                <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary">
+                <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary-text">
                   {choice === 'mac' ? 'Hide instructions' : 'Choose macOS'} <Check className={`h-4 w-4 ${choice === 'mac' ? '' : 'opacity-0'}`} />
                 </span>
               </button>
@@ -110,7 +110,7 @@ export default function Apps() {
             {choice === 'mac' && <MacInstructions />}
 
             <div className="flex items-start gap-2 rounded-2xl border bg-card p-4 text-sm text-muted-foreground">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary-text" />
               <p>
                 Both apps read the crew hub with your own private link, so there is nothing to log in to on the device.
                 Keep that link to yourself. The invite code is only a soft gate on this page.
@@ -126,7 +126,7 @@ export default function Apps() {
 function Step({ n, children }: { n: number; children: React.ReactNode }) {
   return (
     <li className="flex gap-3">
-      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary">{n}</span>
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary-text">{n}</span>
       <span className="text-sm leading-relaxed text-muted-foreground">{children}</span>
     </li>
   );
@@ -149,7 +149,7 @@ function AppUpdateCard() {
     <div className="rounded-3xl border border-primary/30 bg-primary/5 p-6 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight">
-          <RefreshCw className="h-5 w-5 text-primary" /> {behind ? 'There is a newer Mac app' : 'Mac app version'}
+          <RefreshCw className="h-5 w-5 text-primary-text" /> {behind ? 'There is a newer Mac app' : 'Mac app version'}
         </h2>
         <Button asChild className="rounded-full">
           <a href={latest.url} download>
@@ -171,7 +171,7 @@ function WearInstructions() {
   return (
     <div className="rounded-3xl border bg-card p-6 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-2xl font-bold tracking-tight"><Smartphone className="h-5 w-5 text-primary" /> Wear OS</h2>
+        <h2 className="flex items-center gap-2 text-2xl font-bold tracking-tight"><Smartphone className="h-5 w-5 text-primary-text" /> Wear OS</h2>
         <Button asChild className="rounded-full">
           <a href="/downloads/AshTec-wear.apk" download>
             <Download className="mr-2 h-4 w-4" /> Download AshTec-wear.apk
@@ -199,7 +199,7 @@ function MacInstructions() {
   return (
     <div className="rounded-3xl border bg-card p-6 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-2xl font-bold tracking-tight"><Apple className="h-5 w-5 text-primary" /> macOS</h2>
+        <h2 className="flex items-center gap-2 text-2xl font-bold tracking-tight"><Apple className="h-5 w-5 text-primary-text" /> macOS</h2>
         <Button asChild className="rounded-full">
           <a href="/downloads/AshTec-macOS.zip" download>
             <Download className="mr-2 h-4 w-4" /> Download AshTec-macOS.zip

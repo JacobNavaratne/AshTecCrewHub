@@ -23,7 +23,7 @@ function Card({ p, area, canDrag, overlay }: { p: Person; area: string; canDrag:
       className={cn('rounded-lg px-3 py-2 text-sm bg-secondary border-2 select-none',
         p.maybe ? 'border-orange-500' : 'border-transparent', canDrag && 'cursor-grab', isDragging && 'opacity-30', overlay && 'shadow-xl rotate-2')}>
       <div className="flex items-center gap-1.5 font-medium">
-        {p.headOf.includes(area) && <Crown className="h-3.5 w-3.5 text-primary" />}{p.name}
+        {p.headOf.includes(area) && <Crown className="h-3.5 w-3.5 text-primary-text" />}{p.name}
       </div>
       <div className="text-[11px] text-muted-foreground">{p.memberType === 'Contractor' ? 'Contractor' : p.year}{p.maybe && ' · Maybe'}</div>
     </div>
@@ -37,7 +37,7 @@ function Area({ area, people, canDrag, className, onContact }: { area: string; p
       <div className="flex items-center justify-between mb-2">
         <p className="text-xs uppercase tracking-wider font-semibold text-muted-foreground">{area} <span className="font-mono">({people.length})</span></p>
         {area !== 'Unassigned' && (
-          <button onClick={() => onContact(area)} className="text-xs flex items-center gap-1 text-primary hover:underline"><Mail className="h-3 w-3" />Who to contact</button>
+          <button onClick={() => onContact(area)} className="text-xs flex items-center gap-1 text-primary-text hover:underline"><Mail className="h-3 w-3" />Who to contact</button>
         )}
       </div>
       <div className="grid gap-2">{people.map((p) => <Card key={p.id} p={p} area={area} canDrag={canDrag} />)}</div>
@@ -108,8 +108,8 @@ export default function StageLayout() {
           <div className="space-y-2">
             {data.members.filter((m) => contact && m.headOf.includes(contact)).map((m) => (
               <a key={m.id} href={`mailto:${m.email}`} className="flex items-center justify-between rounded-lg border p-3 hover:bg-muted">
-                <span className="font-medium flex items-center gap-1.5"><Crown className="h-4 w-4 text-primary" />{m.name}</span>
-                <span className="text-sm text-primary flex items-center gap-1" title={m.email}><Mail className="h-4 w-4" />@{m.shortUsername}</span>
+                <span className="font-medium flex items-center gap-1.5"><Crown className="h-4 w-4 text-primary-text" />{m.name}</span>
+                <span className="text-sm text-primary-text flex items-center gap-1" title={m.email}><Mail className="h-4 w-4" />@{m.shortUsername}</span>
               </a>
             ))}
             {contact && !data.members.some((m) => m.headOf.includes(contact)) && <p className="text-sm text-muted-foreground">No head has been assigned to this area yet.</p>}

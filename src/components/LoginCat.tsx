@@ -85,7 +85,7 @@ function CatAdminLogin({ open, onClose }: { open: boolean; onClose: () => void }
       <DialogContent className="max-w-sm">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Lock className="h-4 w-4 text-primary" /> Emergency sign-in
+            <Lock className="h-4 w-4 text-primary-text" /> Emergency sign-in
           </DialogTitle>
           <DialogDescription>For when the magic-link email can't get through.</DialogDescription>
         </DialogHeader>
@@ -184,7 +184,11 @@ export default function LoginCat() {
 
   return (
     <>
-      <div className="fixed bottom-2 left-3 z-40 select-none">
+      {/* Ticket e8f797fd: on a phone the cat sat on the footer links and ate
+          their taps, so it is smaller there and only the cat itself takes
+          pointer events. Ticket 9ee67420: it is a real button now, so it can be
+          reached and triggered from a keyboard. */}
+      <div className="pointer-events-none fixed bottom-2 left-3 z-40 select-none">
         <AnimatePresence>
           {(say || asleep) && (
             <motion.div
@@ -197,15 +201,22 @@ export default function LoginCat() {
             </motion.div>
           )}
         </AnimatePresence>
+        <button
+          type="button"
+          onClick={poke}
+          aria-label="The crew cat. Tap it."
+          title="Tap the cat"
+          className="pointer-events-auto block h-16 w-16 cursor-pointer rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary sm:h-[87px] sm:w-[84px]"
+        >
         <motion.img
           ref={ref}
           key={jump}
           src="/cat.png"
-          alt="The crew cat. Click it!"
-          onClick={poke}
+          alt=""
+          aria-hidden="true"
           width={84}
           height={87}
-          className="cursor-pointer"
+          className="h-full w-full object-contain"
           animate={
             jump && !reduceMotion
               ? { y: [0, -30, 0, -8, 0], rotate: [0, -7, 5, 0] }
@@ -222,6 +233,7 @@ export default function LoginCat() {
           }
           draggable={false}
         />
+        </button>
       </div>
       <CatAdminLogin open={adminOpen} onClose={() => setAdminOpen(false)} />
     </>

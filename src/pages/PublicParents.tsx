@@ -136,7 +136,7 @@ function ParentLookup() {
     return (
       <section className="rounded-2xl border border-primary/30 bg-primary/5 p-6 space-y-6">
         <div className="space-y-2">
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary-text">
             <HeartHandshake className="h-3.5 w-3.5" />
             Hello, and welcome
           </span>
@@ -342,7 +342,7 @@ export default function PublicParents({ inShell = false }: { inShell?: boolean }
 
       {(e.startTime || e.endTime) && (
         <p className="text-xs text-muted-foreground mt-1.5 flex items-center gap-1.5 font-mono">
-          <span className="text-primary">●</span> {formatEventTimeRange(e.startTime, e.endTime)}
+          <span className="text-primary-text">●</span> {formatEventTimeRange(e.startTime, e.endTime)}
         </p>
       )}
       {e.meetTime && (
@@ -355,7 +355,7 @@ export default function PublicParents({ inShell = false }: { inShell?: boolean }
       )}
       {e.thingsToBring && (
         <p className="text-xs text-muted-foreground mt-2 flex items-start gap-1.5">
-          <Package className="h-3.5 w-3.5 shrink-0 mt-0.5 text-primary" />
+          <Package className="h-3.5 w-3.5 shrink-0 mt-0.5 text-primary-text" />
           <span>
             <strong className="text-foreground">What to bring:</strong> {e.thingsToBring}
           </span>
@@ -363,7 +363,7 @@ export default function PublicParents({ inShell = false }: { inShell?: boolean }
       )}
       {(e.responseDueDate || e.dueDateUnknown) && (
         <p className="text-xs text-muted-foreground mt-2 flex items-start gap-1.5">
-          <Mail className="h-3.5 w-3.5 shrink-0 mt-0.5 text-primary" />
+          <Mail className="h-3.5 w-3.5 shrink-0 mt-0.5 text-primary-text" />
           <span>
             <strong className="text-foreground">Reply by:</strong>{' '}
             {e.responseDueDate ? longDate(e.responseDueDate) : 'to be confirmed'}
@@ -403,10 +403,11 @@ export default function PublicParents({ inShell = false }: { inShell?: boolean }
       </section>
     );
 
+  // Ticket d7884244: PublicLayout already renders the page landmark.
   const body = (
-      <main className="mx-auto max-w-3xl px-4 pt-10 pb-24 space-y-10">
+      <div className="mx-auto max-w-3xl px-4 pt-10 pb-24 space-y-10">
         <div className="space-y-3">
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary-text">
             <CalendarDays className="h-3.5 w-3.5" />
             For parents &amp; guardians
           </span>
@@ -515,7 +516,8 @@ export default function PublicParents({ inShell = false }: { inShell?: boolean }
               </p>
             </div>
             <Button asChild className="rounded-full px-5">
-              <a href="/">Sign in</a>
+              {/* Ticket 3c9c5b9c: this went to the home page, not the sign-in page. */}
+              <a href="/signin">Sign in</a>
             </Button>
           </div>
         )}
@@ -524,9 +526,9 @@ export default function PublicParents({ inShell = false }: { inShell?: boolean }
           <Info className="h-3.5 w-3.5 shrink-0 mt-0.5" />
           This page carries the detail parents were given in the letter. Crew-only material, such as
           attendance, member responses and internal notes, is not shown here. For dates and times
-          only, see the <a href="/calendar" className="text-primary underline underline-offset-4">public calendar</a>.
+          only, see the <a href="/calendar" className="text-primary-text underline underline-offset-4">public calendar</a>.
         </p>
-      </main>
+      </div>
   );
 
   // Inside the crew app it renders bare (the shell supplies the chrome); on the

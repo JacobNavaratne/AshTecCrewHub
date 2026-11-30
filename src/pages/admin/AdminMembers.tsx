@@ -122,9 +122,9 @@ export default function AdminMembers() {
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold">{m.firstName} {m.lastName}</span>
           {m.statusEmoji && <span title={m.statusText || undefined}>{m.statusEmoji}</span>}
-          {m.isAdmin && <Shield className="h-3.5 w-3.5 text-primary" />}
-          {m.isMaintainer && <Wrench className="h-3.5 w-3.5 text-primary" />}
-          {m.isPreview && <Badge className="bg-primary/20 text-primary border-primary/30" variant="outline">Preview</Badge>}
+          {m.isAdmin && <Shield className="h-3.5 w-3.5 text-primary-text" />}
+          {m.isMaintainer && <Wrench className="h-3.5 w-3.5 text-primary-text" />}
+          {m.isPreview && <Badge className="bg-primary/20 text-primary-text border-primary/30" variant="outline">Preview</Badge>}
           {!!m.hiddenFromRoster && <Badge className="bg-muted text-muted-foreground" variant="outline">Off roster</Badge>}
           <Badge variant="outline">{m.memberType}</Badge>
           {m.year && <span className="text-xs text-muted-foreground">{m.year}</span>}
@@ -137,7 +137,7 @@ export default function AdminMembers() {
         {/* Ticket b696f612: the handle reads better than a full school email. */}
         <p className="text-xs text-muted-foreground truncate" title={m.email}>@{m.shortUsername}</p>
         <div className="flex flex-wrap gap-1 mt-1.5">
-          {m.headOf.map((r) => <Badge key={'h' + r} className="bg-primary/20 text-primary border-primary/30" variant="outline"><Crown className="h-3 w-3 mr-1" />{r}</Badge>)}
+          {m.headOf.map((r) => <Badge key={'h' + r} className="bg-primary/20 text-primary-text border-primary/30" variant="outline"><Crown className="h-3 w-3 mr-1" />{r}</Badge>)}
           {m.roles.filter((r) => !m.headOf.includes(r)).map((r) => <Badge key={r} variant="secondary">{r}</Badge>)}
           {(m.preferredRole1 || m.preferredRole2) && <span className="text-xs text-muted-foreground self-center">Prefers: {[m.preferredRole1, m.preferredRole2].filter(Boolean).join(', ')}</span>}
         </div>

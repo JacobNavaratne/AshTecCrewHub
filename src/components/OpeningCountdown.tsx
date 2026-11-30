@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { pv } from '../lib/preview';
 import { getCountdown, type GetCountdownOutputType } from '#api';
 import { Sparkles } from 'lucide-react';
+import { fmtDate } from '../lib/constants';
 
 /**
  * Opening-night countdown for the home screen. Shows the days until the next
@@ -20,7 +21,7 @@ export default function OpeningCountdown() {
 
   return (
     <Link to={`/show/${c.showId}`} className="hc-rise block rounded-2xl border bg-card p-5 hover:bg-muted/40 transition-colors">
-      <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-primary font-semibold">
+      <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-primary-text font-semibold">
         <Sparkles className="h-3.5 w-3.5" />Opening night
       </div>
       <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -28,7 +29,7 @@ export default function OpeningCountdown() {
         <span className="text-lg">{c.showName}{c.code ? <span className="text-muted-foreground font-mono text-sm"> · {c.code}</span> : ''}</span>
       </div>
       <p className="text-sm text-muted-foreground mt-1">
-        {c.title}{c.date ? ` · ${c.date}` : ''}{c.startTime ? ` · ${c.startTime}` : ''}
+        {c.title}{c.date ? ` · ${fmtDate(c.date)}` : ''}{c.startTime ? ` · ${c.startTime}` : ''}
         {c.rehearsalsRemaining > 0 && <> · {c.rehearsalsRemaining} rehearsal{c.rehearsalsRemaining === 1 ? '' : 's'} to go</>}
       </p>
     </Link>
