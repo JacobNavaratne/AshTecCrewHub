@@ -36,7 +36,7 @@ export default function MultiFilter({
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" className={cn('justify-between gap-2 font-normal', selected.length > 0 && 'border-primary/50 text-primary')}>
+        <Button variant="outline" className={cn('justify-between gap-2 font-normal', selected.length > 0 && 'border-primary/50 text-primary-text')}>
           <SlidersHorizontal className="h-3.5 w-3.5 opacity-60" />
           <span className="truncate">{summary}</span>
           <ChevronDown className="h-3.5 w-3.5 opacity-60" />

@@ -11,6 +11,8 @@ import { Input } from '@project/components/ui/input';
 import { Skeleton } from '@project/components/ui/skeleton';
 import { cn } from '@project/components/lib/utils';
 import { useMe } from '../lib/me';
+import { fmtDate } from '../lib/constants';
+import { describeDay } from '../lib/nextCall';
 import { AlertTriangle, CalendarRange, CalendarOff, ClipboardCheck, Copy, Clock, Settings2, Plus, Trash2 } from 'lucide-react';
 
 type Sched = GetScheduleOutputType;
@@ -54,7 +56,7 @@ export default function Schedule() {
           <button key={t.id} onClick={() => setTab(t.id)}
             className={cn('px-3.5 py-2 rounded-xl border text-sm font-medium inline-flex items-center gap-1.5', tab === t.id ? 'bg-primary text-primary-foreground border-primary' : 'hover:bg-muted')}>
             <t.icon className="h-4 w-4" />{t.label}
-            {t.id === 'clashes' && data.clashes.length > 0 && <span className="ml-1 rounded-full bg-red-500 px-1.5 text-xs text-white">{data.clashes.length}</span>}
+            {t.id === 'clashes' && data.clashes.length > 0 && <span className="ml-1 rounded-full bg-red-600 px-1.5 text-xs text-white">{data.clashes.length}</span>}
           </button>
         ))}
       </div>
@@ -88,11 +90,11 @@ function SetOff({ events, travelMinutes }: { events: Sched['events']; travelMinu
   const leaveStr = leave <= 0 ? fmt(((leave % 1440) + 1440) % 1440) + ' (previous day)' : fmt(leave);
   return (
     <div className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm">
-      <Clock className="h-4 w-4 text-primary shrink-0" />
+      <Clock className="h-4 w-4 text-primary-text shrink-0" />
       <span>
-        Next up: <span className="font-medium">{next.title}</span>{next.date ? ` on ${next.date}` : ''} at{' '}
+        Next up: <span className="font-medium">{next.title}</span>{next.date ? ` ${describeDay(next.date)}` : ''} at{' '}
         <span className="font-medium">{next.startTime ?? `meet ${next.meetTime}`}</span>
-        {travelMinutes > 0 && <> · leave by <span className="font-semibold text-primary">{leaveStr}</span> ({travelMinutes} min travel)</>}
+        {travelMinutes > 0 && <> · leave by <span className="font-semibold text-primary-text">{leaveStr}</span> ({travelMinutes} min travel)</>}
       </span>
     </div>
   );
@@ -109,7 +111,7 @@ function Clashes({ data }: { data: Sched }) {
         <Card key={i}>
           <div className="flex items-center gap-2">
             <Badge variant="outline" className={cn(c.kind === 'unavailable' ? 'border-amber-500 text-amber-700 dark:text-amber-400' : 'border-red-500 text-red-700 dark:text-red-400')}>{c.kind === 'unavailable' ? 'Unavailable' : 'Overlap'}</Badge>
-            <span className="font-medium">{c.date}</span>
+            <span className="font-medium">{fmtDate(c.date)}</span>
           </div>
           <p className="text-sm text-muted-foreground">{c.reason}</p>
           <ul className="space-y-1">
@@ -184,20 +186,22 @@ function Availability({ data, act }: { data: Sched; act: ActFn }) {
     <Card>
       <p className="text-sm text-muted-foreground">Tell the hub once when you are not free, and it will flag anything scheduled that clashes.</p>
       <div className="flex flex-wrap items-end gap-2">
-        <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-40" />
+        {/* Ticket 61b68f41: these had no labels at all, so a screen reader read
+            four anonymous boxes. */}
+        <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-40" aria-label="Day you are not free" title="Day you are not free" />
         <label className="flex items-center gap-1.5 text-sm pb-2"><input type="checkbox" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} className="h-4 w-4 accent-primary" />Whole day</label>
         {!allDay && <>
-          <Input type="time" value={fromTime} onChange={(e) => setFromTime(e.target.value)} className="w-28" />
-          <Input type="time" value={toTime} onChange={(e) => setToTime(e.target.value)} className="w-28" />
+          <Input type="time" value={fromTime} onChange={(e) => setFromTime(e.target.value)} className="w-28" aria-label="Not free from" title="Not free from" />
+          <Input type="time" value={toTime} onChange={(e) => setToTime(e.target.value)} className="w-28" aria-label="Not free until" title="Not free until" />
         </>}
-        <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason (optional)" className="max-w-xs" />
+        <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason (optional)" aria-label="Reason (optional)" className="max-w-xs" />
         <Button disabled={!date || (!allDay && (!fromTime || !toTime))} onClick={() => act(async () => { await saveAvailability({ date, allDay, fromTime, toTime, reason }); setDate(''); setReason(''); setFromTime(''); setToTime(''); }, 'Saved')}><Plus className="h-4 w-4 mr-1" />Add</Button>
       </div>
       {!data.availability.length && <Empty>Nothing marked. Add a day (or a few hours) you cannot make.</Empty>}
       <div className="space-y-2">
         {data.availability.map((a) => (
           <div key={a.id} className="flex items-center justify-between rounded-lg border px-3 py-2 text-sm">
-            <span><span className="font-mono">{a.date}</span> · {a.allDay ? 'All day' : `${a.fromTime}–${a.toTime}`}{a.reason && <span className="text-muted-foreground"> · {a.reason}</span>}</span>
+            <span><span className="font-mono">{fmtDate(a.date)}</span> · {a.allDay ? 'All day' : `${a.fromTime}–${a.toTime}`}{a.reason && <span className="text-muted-foreground"> · {a.reason}</span>}</span>
             <button onClick={() => act(() => saveAvailability({ id: a.id, remove: true }), 'Removed')} className="text-muted-foreground hover:text-red-700 dark:hover:text-red-400"><Trash2 className="h-3.5 w-3.5" /></button>
           </div>
         ))}
@@ -216,7 +220,7 @@ function Rotas({ data, act, isAdmin }: { data: Sched; act: ActFn; isAdmin: boole
         <div className="flex flex-wrap gap-2">
           <select value={subEventId} onChange={(e) => setSubEventId(e.target.value)} className="rounded-md border bg-background px-3 py-2 text-sm">
             <option value="">Pick an event for a new slot</option>
-            {data.events.map((e) => <option key={e.id} value={e.id}>{e.title}{e.date ? ` · ${e.date}` : ''}</option>)}
+            {data.events.map((e) => <option key={e.id} value={e.id}>{e.title}{e.date ? ` · ${fmtDate(e.date)}` : ''}</option>)}
           </select>
           <Input value={role} onChange={(e) => setRole(e.target.value)} placeholder="Role (FOH, Stewarding…)" className="max-w-xs" />
           <Input value={capacity} onChange={(e) => setCapacity(e.target.value.replace(/[^0-9]/g, ''))} inputMode="numeric" className="w-20" />
@@ -229,7 +233,7 @@ function Rotas({ data, act, isAdmin }: { data: Sched; act: ActFn; isAdmin: boole
           <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm">
             <span>
               <span className="font-medium">{r.role}</span>
-              <span className="text-muted-foreground"> · {r.eventTitle}{r.date ? ` · ${r.date}` : ''}{r.startTime ? ` ${r.startTime}` : ''}</span>
+              <span className="text-muted-foreground"> · {r.eventTitle}{r.date ? ` · ${fmtDate(r.date)}` : ''}{r.startTime ? ` ${r.startTime}` : ''}</span>
             </span>
             <span className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">{r.taken}/{r.capacity}</span>

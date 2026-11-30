@@ -32,6 +32,9 @@ const tailwindConfig: Config = {
         primary: {
           DEFAULT: 'hsl(var(--primary))',
           foreground: 'hsl(var(--primary-foreground))',
+          // Ticket b3afe620: `text-primary` on cream was 2.12:1. Accent text has
+          // its own token now; fills keep using `bg-primary`.
+          text: 'hsl(var(--primary-text))',
         },
         secondary: {
           DEFAULT: 'hsl(var(--secondary))',

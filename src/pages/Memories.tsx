@@ -33,7 +33,7 @@ export default function Memories() {
   return (
     <div className="space-y-6 hc-stagger">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2"><Images className="h-7 w-7 text-primary" />Show memories</h1>
+        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2"><Images className="h-7 w-7 text-primary-text" />Show memories</h1>
         <p className="text-muted-foreground mt-1">Every run, kept: backstage photos and the best bits of the debrief.</p>
       </div>
 

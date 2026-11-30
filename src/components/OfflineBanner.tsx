@@ -15,7 +15,7 @@ export default function OfflineBanner() {
   return (
     <div
       role="status"
-      className="mb-4 flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-300"
+      className="mb-4 flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-600 dark:text-amber-300"
     >
       <WifiOff className="h-4 w-4 shrink-0" />
       <span>You are offline. Pages you have already opened still show, but anything you change will not save until you reconnect.</span>

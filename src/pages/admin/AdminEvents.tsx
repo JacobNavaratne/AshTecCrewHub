@@ -59,6 +59,23 @@ export default function AdminEvents({ showId: fixedShowId }: { showId?: string }
   const rc = (r: string) => resp.filter((x) => x.response === r).length;
   const cnt = (id: string, s: string) => data.attendance.filter((a) => a.subEventId === id && a.status === s).length;
 
+  // Ticket 9c12b000: the show tabs listed next season's shows right next to
+  // this season's with nothing to tell them apart, so it was easy to open a
+  // show only to find every date a year out. Each tab now carries its own
+  // season, and the tabs run oldest first.
+  const seasonOf = (id: string) => {
+    const dates = data.subEvents.filter((e) => e.showIds.includes(id) && e.date).map((e) => e.date as string).sort();
+    if (!dates.length) return '';
+    const y1 = dates[0].slice(0, 4);
+    const y2 = dates[dates.length - 1].slice(0, 4);
+    return y1 === y2 ? y1 : `${y1}–${y2.slice(2)}`;
+  };
+  const seasonStart = (id: string) => {
+    const dates = data.subEvents.filter((e) => e.showIds.includes(id) && e.date).map((e) => e.date as string).sort();
+    return dates[0] ?? '9999';
+  };
+  const showsInOrder = [...data.shows].sort((a, b) => seasonStart(a.id).localeCompare(seasonStart(b.id)));
+
   const doDelete = async () => {
     if (!confirm) return;
     try {
@@ -76,7 +93,7 @@ export default function AdminEvents({ showId: fixedShowId }: { showId?: string }
       <div className="flex-1 min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold">{e.title}</span>
-          <Badge variant="outline" className={e.type === 'Performance' ? 'border-pink-500/40 text-pink-400' : e.type === 'Club Session' ? 'border-emerald-500/40 text-emerald-700 dark:text-emerald-400' : 'border-sky-500/40 text-sky-700 dark:text-sky-400'}>{e.subtype || e.type}</Badge>
+          <Badge variant="outline" className={e.type === 'Performance' ? 'border-pink-500/40 text-pink-700 dark:text-pink-400' : e.type === 'Club Session' ? 'border-emerald-500/40 text-emerald-700 dark:text-emerald-400' : 'border-sky-500/40 text-sky-700 dark:text-sky-400'}>{e.subtype || e.type}</Badge>
           <Badge variant="outline" className={IMPORTANCE_STYLE[e.importance]}>{e.importance}</Badge>
           {e.hidden && (
             <Badge variant="outline" className="border-amber-500/40 text-amber-700 dark:text-amber-400">
@@ -89,7 +106,7 @@ export default function AdminEvents({ showId: fixedShowId }: { showId?: string }
             </Badge>
           )}
         </div>
-        <p className="text-sm text-muted-foreground mt-1">{fmtDate(e.date, e.dateTbc)}{e.meetTime && ` · Meet ${e.meetTime}`} · <span className="font-mono text-xs">{dueLabel(e.dueDate, e.dueUnknown)}</span></p>
+        <p className="text-sm text-muted-foreground mt-1">{fmtDate(e.date, e.dateTbc)}{e.meetTime && ` · Meet ${e.meetTime}`} · <span className="font-mono text-xs">{dueLabel(e.dueDate, e.dueUnknown) ?? 'No deadline set'}</span></p>
       </div>
       <div className="flex flex-wrap items-center gap-3 text-sm font-mono">
         <span className="text-emerald-700 dark:text-emerald-400" title="Expected arrival">✓ {cnt(e.id, 'Expected Arrival')}</span>
@@ -142,14 +159,15 @@ export default function AdminEvents({ showId: fixedShowId }: { showId?: string }
         </div>
       </div>
       <div className="flex gap-2 flex-wrap">
-        {data.shows.map((s) => (
+        {showsInOrder.map((s) => (
           <button key={s.id} onClick={() => setShowId(s.id)}
-            title={s.hidden ? 'Hidden from members' : undefined}
+            title={`${s.name}${seasonOf(s.id) ? ` · ${seasonOf(s.id)}` : ''}${s.hidden ? ' · hidden from members' : ''}`}
             className={cn('px-4 py-2 rounded-xl border text-sm font-medium inline-flex items-center gap-1.5',
               s.id === showId ? 'bg-primary text-primary-foreground border-primary' : 'hover:bg-muted',
               s.hidden && s.id !== showId && 'opacity-60 border-dashed')}>
             {s.hidden && <EyeOff className="h-3.5 w-3.5" />}
             {s.name}{s.code && <span className="ml-1.5 font-mono opacity-70">{s.code}</span>}
+            {seasonOf(s.id) && <span className="opacity-70">· {seasonOf(s.id)}</span>}
           </button>
         ))}
         <button onClick={() => setShowId(CLUB)}
@@ -185,7 +203,7 @@ export default function AdminEvents({ showId: fixedShowId }: { showId?: string }
           <div className="rounded-2xl border bg-card p-5 flex flex-col md:flex-row gap-4 md:items-center justify-between">
             <div>
               <h2 className="text-xl font-bold">{show.name}</h2>
-              <p className="text-xs font-mono text-muted-foreground mt-1">{dueLabel(show.dueDate, show.dueUnknown)}</p>
+              <p className="text-xs font-mono text-muted-foreground mt-1">{dueLabel(show.dueDate, show.dueUnknown) ?? 'No deadline set'}</p>
               <div className="flex flex-wrap gap-2 mt-3 text-sm">
                 {show.hidden && (
                   <Badge variant="outline" className="border-amber-500/40 text-amber-700 dark:text-amber-400">

@@ -12,6 +12,7 @@ import {
   Calendar, CalendarDays, ClipboardList, Clock, LayoutGrid, LifeBuoy, Megaphone,
   Radio, Rocket, Sparkles, Ticket, Users, Wrench,
 } from 'lucide-react';
+import { Linkified } from '../components/Linkified';
 
 interface HomeSub {
   id: string;
@@ -164,13 +165,13 @@ function HomeInner() {
         <div>
           <h1 className="text-2xl font-semibold">Home</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            {greeting()}, {me.firstName} ·{}
+            {greeting()}, {me.firstName} ·{' '}
             {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
             {me.isAdmin ? ' · Admin' : me.isStaff ? ' · Staff' : me.memberType !== 'Normal Member' ? ` · ${me.memberType}` : ''}
           </p>
         </div>
         {liveShowActive && (
-          <Link to="/show-dash" className="inline-flex items-center gap-2 rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1.5 text-sm text-red-300 hover:bg-red-500/20">
+          <Link to="/show-dash" className="inline-flex items-center gap-2 rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1.5 text-sm text-red-600 dark:text-red-300 hover:bg-red-500/20">
             <Radio className="h-4 w-4 animate-pulse" />A show is live
           </Link>
         )}
@@ -203,10 +204,10 @@ function HomeInner() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {actions.map((a) => (
           <Link key={a.to} to={a.to} className="relative flex flex-col items-center justify-center gap-2 rounded-2xl border bg-card p-4 text-sm hover:bg-muted/40 hc-lift">
-            <a.icon className="h-5 w-5 text-primary" />
+            <a.icon className="h-5 w-5 text-primary-text" />
             <span className="text-center">{a.label}</span>
             {!!a.badge && a.badge > 0 && (
-              <span className="absolute top-2 right-2 min-w-5 h-5 px-1 rounded-full bg-red-500 text-white text-xs flex items-center justify-center">{a.badge}</span>
+              <span className="absolute top-2 right-2 min-w-5 h-5 px-1 rounded-full bg-red-600 text-white text-xs flex items-center justify-center">{a.badge}</span>
             )}
           </Link>
         ))}
@@ -220,7 +221,7 @@ function HomeInner() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <section className="rounded-2xl border bg-card p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            <h2 className="min-w-0 font-semibold flex items-center gap-2"><Calendar className="h-5 w-5 shrink-0 text-primary" /><span className="truncate">Next up</span></h2>
+            <h2 className="min-w-0 font-semibold flex items-center gap-2"><Calendar className="h-5 w-5 shrink-0 text-primary-text" /><span className="truncate">Next up</span></h2>
             <Link to={me.isStaff || me.isAdmin ? '/team' : '/my-events'} className="shrink-0 text-sm underline text-muted-foreground hover:text-foreground">See all</Link>
           </div>
           {upcoming === null ? (
@@ -237,7 +238,7 @@ function HomeInner() {
                   </div>
                   {!me.isStaff && (
                     <Badge variant="outline" className={cn('shrink-0 text-xs',
-                      e.status === 'Expected Arrival' ? 'border-green-500/40 text-green-400' :
+                      e.status === 'Expected Arrival' ? 'border-green-500/40 text-green-700 dark:text-green-400' :
                       e.status === 'Not Attending' ? 'border-red-500/40 text-red-700 dark:text-red-400' :
                       e.status === 'Maybe' ? 'border-amber-500/40 text-amber-700 dark:text-amber-400' : 'text-muted-foreground')}>
                       {STATUS_LABEL[e.status ?? ''] ?? 'No reply'}
@@ -252,7 +253,7 @@ function HomeInner() {
         {!me.isStaff && (
           <section className="rounded-2xl border bg-card p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <h2 className="min-w-0 font-semibold flex items-center gap-2"><ClipboardList className="h-5 w-5 shrink-0 text-primary" /><span className="truncate">Awaiting your reply</span></h2>
+              <h2 className="min-w-0 font-semibold flex items-center gap-2"><ClipboardList className="h-5 w-5 shrink-0 text-primary-text" /><span className="truncate">Awaiting your reply</span></h2>
               <Link to="/my-events" className="shrink-0 text-sm underline text-muted-foreground hover:text-foreground">Respond</Link>
             </div>
             {pending === null ? (
@@ -277,7 +278,7 @@ function HomeInner() {
 
         <section className="rounded-2xl border bg-card p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            <h2 className="min-w-0 font-semibold flex items-center gap-2"><Megaphone className="h-5 w-5 shrink-0 text-primary" /><span className="truncate">Announcements</span></h2>
+            <h2 className="min-w-0 font-semibold flex items-center gap-2"><Megaphone className="h-5 w-5 shrink-0 text-primary-text" /><span className="truncate">Announcements</span></h2>
             <Link to="/announcements" className="shrink-0 text-sm underline text-muted-foreground hover:text-foreground">All</Link>
           </div>
           {news === null ? (
@@ -291,7 +292,7 @@ function HomeInner() {
                   <p className="text-sm font-medium flex items-center gap-1.5">
                     {a.pinned && <span className="text-amber-700 dark:text-amber-400">📌</span>}{a.title}
                   </p>
-                  <p className="text-xs text-muted-foreground line-clamp-2">{a.body}</p>
+                  <p className="text-xs text-muted-foreground line-clamp-2"><Linkified text={a.body} /></p>
                   <p className="text-xs text-muted-foreground">{relTime(a.createdAt)}</p>
                 </li>
               ))}
@@ -301,7 +302,7 @@ function HomeInner() {
 
         <section className="rounded-2xl border bg-card p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            <h2 className="min-w-0 font-semibold flex items-center gap-2"><Ticket className="h-5 w-5 shrink-0 text-primary" /><span className="truncate">Your support tickets</span></h2>
+            <h2 className="min-w-0 font-semibold flex items-center gap-2"><Ticket className="h-5 w-5 shrink-0 text-primary-text" /><span className="truncate">Your support tickets</span></h2>
           </div>
           {openTickets === null ? (
             <Skeleton className="h-16 rounded-xl" />
@@ -314,7 +315,7 @@ function HomeInner() {
 
         {showAdmin && (
           <section className="rounded-2xl border bg-card p-6 space-y-4 lg:col-span-2">
-            <h2 className="font-semibold flex items-center gap-2"><Wrench className="h-5 w-5 text-primary" />Admin</h2>
+            <h2 className="font-semibold flex items-center gap-2"><Wrench className="h-5 w-5 text-primary-text" />Admin</h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <Link to="/admin/support" className="rounded-xl border p-3 hover:bg-muted/40 hc-lift">
                 <p className="text-sm font-medium flex items-center gap-2"><LifeBuoy className="h-4 w-4" />Support</p>

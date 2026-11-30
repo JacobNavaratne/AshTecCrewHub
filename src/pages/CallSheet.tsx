@@ -25,7 +25,7 @@ export default function CallSheet() {
   }, [showId]);
 
   if (error) return <div className="p-6 text-muted-foreground">That show could not be found.</div>;
-  if (!data) return <div className="flex justify-center p-10"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
+  if (!data) return <div className="flex justify-center p-10"><Loader2 className="h-6 w-6 animate-spin text-primary-text" /></div>;
 
   return (
     <div className="mx-auto max-w-3xl print-sheet">

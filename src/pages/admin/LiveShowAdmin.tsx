@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { castLabel } from '../../lib/constants';
 import { ask } from '../../lib/dialogs';
 import {
   adminGetLiveShow, adminSaveLiveShow, adminSaveLiveShowScenes, adminLiveShowControl,
@@ -34,6 +35,17 @@ type MicList = {
   castBName: string;
   rows: { number: string; character: string; performer: string }[];
 };
+// Ticket 22860126: the pill beside "Show" was a hard-coded "Live now" with a
+// pulsing dot, so it read the same on standby, in the interval and after the
+// show had finished. It now says what the status actually is.
+const SHOW_PILL: Record<string, { label: string; cls: string; dot: string }> = {
+  standby: { label: 'Standby', cls: 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400', dot: 'bg-amber-500' },
+  rehearsal: { label: 'In rehearsal', cls: 'border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-400', dot: 'bg-sky-500' },
+  live: { label: 'Live now', cls: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400', dot: 'bg-emerald-500' },
+  intermission: { label: 'Interval', cls: 'border-fuchsia-500/40 bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-400', dot: 'bg-fuchsia-500' },
+  finished: { label: 'Finished', cls: 'border-border bg-muted text-muted-foreground', dot: 'bg-slate-400' },
+};
+
 const statusLabel = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 type LS = {
@@ -93,6 +105,18 @@ const timeOf = (iso: string | null) => {
   if (!iso) return '';
   try { return new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); } catch { return ''; }
 };
+// Ticket 302075e5: the touch log and the device lines printed a time and no
+// date, so last night's entry read like it happened a minute ago. Anything
+// from before today now carries its day.
+const stampOf = (iso: string | null) => {
+  if (!iso) return '';
+  try {
+    const d = new Date(iso);
+    const sameDay = d.toDateString() === new Date().toDateString();
+    const day = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    return sameDay ? timeOf(iso) : `${day}, ${timeOf(iso)}`;
+  } catch { return ''; }
+};
 const platformIcon = (p: string) => (/Mobile/i.test(p) ? <Smartphone className="h-4 w-4" /> : /Tablet/i.test(p) ? <Tablet className="h-4 w-4" /> : <Monitor className="h-4 w-4" />);
 
 /**
@@ -111,6 +135,9 @@ export default function LiveShowAdmin({ showId: fixedShowId }: { showId?: string
   const [ls, setLs] = useState<LS | null>(null);
   const [form, setForm] = useState<FormState>(defaultForm());
   const [rows, setRows] = useState<SceneRow[]>([]);
+  // Ticket 4812b2ee: remember which scenes the server last gave us, so a
+  // refetch only replaces the list when the saved scenes really changed.
+  const seededScenes = useRef('');
   const [sharedLink, setSharedLink] = useState('');
   const [devices, setDevices] = useState<Device[]>([]);
   const [touches, setTouches] = useState<Touch[]>([]);
@@ -199,7 +226,9 @@ export default function LiveShowAdmin({ showId: fixedShowId }: { showId?: string
             movementAdmins: (r.liveShow.movementAdmins ?? []) as string[],
           }
         : defaultForm(shows.find((s) => String(s.id) === id)?.name ?? ''));
-      setRows(rowsFrom((r.scenes as Scene[]) ?? []));
+      const nextRows = rowsFrom((r.scenes as Scene[]) ?? []);
+      const sig = nextRows.map((x) => x.key).join('|');
+      if (seededScenes.current !== sig) { seededScenes.current = sig; setRows(nextRows); }
       setSharedLink(r.scripts?.sharedLink ?? '');
       setDevices((r.devices as Device[]) ?? []);
       setTouches((r.touches as Touch[]) ?? []);
@@ -429,7 +458,10 @@ export default function LiveShowAdmin({ showId: fixedShowId }: { showId?: string
                 {nowLabel}
               </span>
             </h1>
-            <p className="text-muted-foreground">Start tonight's show, watch every screen, and control it from here.</p>
+            {/* Ticket 0ac85b6b: this promised you could watch every screen, and
+                nothing here showed what a screen was displaying. It says what the
+                page really does: it lists the screens, their state, and drives them. */}
+            <p className="text-muted-foreground">Start tonight's show, see which screens are on, and control them from here.</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -452,11 +484,14 @@ export default function LiveShowAdmin({ showId: fixedShowId }: { showId?: string
       <div className={cn('rounded-lg border p-5 space-y-4', ls?.open ? 'border-emerald-500/40 bg-emerald-500/5' : 'bg-card')}>
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="font-semibold flex items-center gap-2"><Power className="h-4 w-4" />Show</h2>
-          {ls?.open ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400 dark:text-emerald-400">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />Live now
-            </span>
-          ) : (
+          {ls?.open ? (() => {
+            const pill = SHOW_PILL[ls.status] ?? SHOW_PILL.standby;
+            return (
+              <span className={cn('inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium', pill.cls)}>
+                <span className={cn('h-2 w-2 rounded-full', pill.dot, ls.status === 'live' && 'animate-pulse')} />{pill.label}
+              </span>
+            );
+          })() : (
             <span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">Not started</span>
           )}
           <div className="ml-auto">
@@ -467,7 +502,7 @@ export default function LiveShowAdmin({ showId: fixedShowId }: { showId?: string
         </div>
         <p className="text-xs text-muted-foreground">
           {ls?.open
-            ? 'Screens are showing the board. Stopping sends them all back to "No show running".'
+            ? `Screens are showing the board as ${(SHOW_PILL[ls.status] ?? SHOW_PILL.standby).label.toLowerCase()}. Stopping sends them all back to "No show running".`
             : 'Starting saves the settings below, opens the show and starts the clock. Screens that are enabled switch to the board.'}
         </p>
       </div>
@@ -497,13 +532,13 @@ export default function LiveShowAdmin({ showId: fixedShowId }: { showId?: string
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" variant="outline" disabled={!!busyAction || ls.currentSceneIndex <= 0} onClick={() => void run('scene', { sceneIndex: ls.currentSceneIndex - 1 })}><ChevronLeft className="h-4 w-4" />Prev</Button>
+            <Button size="sm" variant="outline" title="Previous scene" disabled={!!busyAction || rows.length === 0 || ls.currentSceneIndex <= 0} onClick={() => void run('scene', { sceneIndex: ls.currentSceneIndex - 1 })}><ChevronLeft className="h-4 w-4" />Prev</Button>
             {ls.timerMode === 'running'
               ? <Button size="sm" variant="outline" disabled={!!busyAction} onClick={() => void run('pause')}><Pause className="h-4 w-4 mr-1" />Pause</Button>
               : <Button size="sm" variant="outline" disabled={!!busyAction} onClick={() => void run('start')}><Play className="h-4 w-4 mr-1" />Start clock</Button>}
             <Button size="sm" variant="outline" disabled={!!busyAction} onClick={() => void run('reset')}><RotateCcw className="h-4 w-4 mr-1" />Reset clock</Button>
-            <Button size="sm" variant="outline" disabled={!!busyAction} onClick={() => void run('scene', { sceneIndex: ls.currentSceneIndex + 1 })}>Next<ChevronRight className="h-4 w-4" /></Button>
-            <span className="ml-auto text-xs text-muted-foreground">Scene {ls.currentSceneIndex + 1}</span>
+            <Button size="sm" variant="outline" title="Next scene" disabled={!!busyAction || rows.length === 0 || ls.currentSceneIndex >= rows.length - 1} onClick={() => void run('scene', { sceneIndex: ls.currentSceneIndex + 1 })}>Next<ChevronRight className="h-4 w-4" /></Button>
+            <span className="ml-auto text-xs text-muted-foreground">{rows.length === 0 ? 'No scenes yet' : `Scene ${Math.min(ls.currentSceneIndex + 1, rows.length)} of ${rows.length}`}</span>
           </div>
         </div>
       )}
@@ -523,7 +558,7 @@ export default function LiveShowAdmin({ showId: fixedShowId }: { showId?: string
                   <span className="font-medium">{d.name || 'Unnamed screen'}</span>
                   <span className={cn('h-2 w-2 rounded-full', d.online ? 'bg-emerald-500' : 'bg-muted-foreground/40')} title={d.online ? 'Online' : 'Offline'} />
                   {!d.enabled && <span className="text-[11px] text-muted-foreground">(not enabled)</span>}
-                  <span className="ml-auto text-xs text-muted-foreground">{d.lastSeenAt ? `seen ${timeOf(d.lastSeenAt)}` : ''}</span>
+                  <span className="ml-auto text-xs text-muted-foreground">{d.lastSeenAt ? `seen ${stampOf(d.lastSeenAt)}` : ''}</span>
                 </button>
               ))}
             </div>
@@ -533,17 +568,17 @@ export default function LiveShowAdmin({ showId: fixedShowId }: { showId?: string
                 <div className="flex items-center gap-2">
                   <Pencil className="h-4 w-4 text-muted-foreground" />
                   <h3 className="text-sm font-semibold">{selected.name || 'Unnamed screen'}</h3>
-                  <span className="ml-auto text-xs text-muted-foreground">{selected.platform || 'Unknown'} · since {timeOf(selected.connectedSince)}</span>
+                  <span className="ml-auto text-xs text-muted-foreground">{selected.platform || 'Unknown'} · since {stampOf(selected.connectedSince)}</span>
                   <Button size="icon" variant="ghost" className="h-7 w-7" title="Close the screen details" aria-label="Close the screen details" onClick={() => setSelectedDevice(null)}><X className="h-3.5 w-3.5" /></Button>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
                     <label className="text-xs font-medium">Screen name</label>
-                    <Input value={devName} maxLength={120} onChange={(e) => setDevName(e.target.value)} placeholder="e.g. Stage Left" />
+                    <Input aria-label="Screen name" value={devName} maxLength={120} onChange={(e) => setDevName(e.target.value)} placeholder="e.g. Stage Left" />
                   </div>
                   <div className="space-y-1">
                     <label className="text-xs font-medium">Re-warn after (seconds)</label>
-                    <Input type="number" min={2} max={600} value={devSeconds} onChange={(e) => setDevSeconds(Math.max(2, Math.min(600, Number(e.target.value) || 30)))} />
+                    <Input aria-label="Re-warn after (seconds)" type="number" min={2} max={600} value={devSeconds} onChange={(e) => setDevSeconds(Math.max(2, Math.min(600, Number(e.target.value) || 30)))} />
                   </div>
                 </div>
                 <label className="flex items-center gap-2 text-sm">
@@ -552,7 +587,7 @@ export default function LiveShowAdmin({ showId: fixedShowId }: { showId?: string
                 </label>
                 <div className="space-y-1">
                   <label className="text-xs font-medium">Warning message on this screen</label>
-                  <Input value={devMessage} maxLength={400} placeholder="Please do not touch this screen" onChange={(e) => setDevMessage(e.target.value)} />
+                  <Input aria-label="Warning message on this screen" value={devMessage} maxLength={400} placeholder="Please do not touch this screen" onChange={(e) => setDevMessage(e.target.value)} />
                 </div>
                 <div className="space-y-2">
                   <label className="text-xs font-medium">Special admins who get this screen's alert</label>
@@ -562,7 +597,7 @@ export default function LiveShowAdmin({ showId: fixedShowId }: { showId?: string
                       return (
                         <button type="button" key={m.id}
                           onClick={() => setDevAdmins(on ? devAdmins.filter((id) => id !== m.id) : [...devAdmins, m.id])}
-                          className={cn('rounded-full border px-3 py-1 text-xs transition', on ? 'border-primary bg-primary/15 text-primary font-medium' : 'border-border text-muted-foreground hover:border-primary/50')}>
+                          className={cn('rounded-full border px-3 py-1 text-xs transition', on ? 'border-primary bg-primary/15 text-primary-text font-medium' : 'border-border text-muted-foreground hover:border-primary/50')}>
                           {m.firstName} {m.lastName}
                         </button>
                       );
@@ -592,7 +627,7 @@ export default function LiveShowAdmin({ showId: fixedShowId }: { showId?: string
               <div key={t.id} className="flex items-center gap-3 px-3 py-2">
                 <span className={cn('rounded px-1.5 py-0.5 text-[11px] font-medium', t.kind === 'key' ? 'bg-sky-500/15 text-sky-700 dark:text-sky-400 dark:text-sky-400' : 'bg-amber-500/15 text-amber-700 dark:text-amber-400 dark:text-amber-400')}>{t.kind}</span>
                 <span className="font-medium">{t.deviceName || 'Unnamed screen'}</span>
-                <span className="ml-auto text-xs text-muted-foreground">{timeOf(t.createdAt)}</span>
+                <span className="ml-auto text-xs text-muted-foreground">{stampOf(t.createdAt)}</span>
               </div>
             ))}
           </div>
@@ -628,7 +663,7 @@ export default function LiveShowAdmin({ showId: fixedShowId }: { showId?: string
           {messages.map((m) => (
             <div key={m.id} className={cn('rounded-md border px-3 py-2 text-sm', m.kind === 'announcement' && 'border-amber-500/40 bg-amber-500/5')}>
               <span className="font-medium">{m.authorName || 'Admin'}</span>
-              <span className="ml-2 text-xs text-muted-foreground">{timeOf(m.createdAt)}</span>
+              <span className="ml-2 text-xs text-muted-foreground">{stampOf(m.createdAt)}</span>
               <p className="whitespace-pre-wrap">{m.body}</p>
             </div>
           ))}
@@ -646,15 +681,15 @@ export default function LiveShowAdmin({ showId: fixedShowId }: { showId?: string
         <div className="grid sm:grid-cols-2 gap-4">
           <div className="space-y-1">
             <label className="text-sm">Name shown on screens</label>
-            <Input value={form.name} onChange={(e) => setField('name', e.target.value)} />
+            <Input aria-label="Name shown on screens" value={form.name} onChange={(e) => setField('name', e.target.value)} />
           </div>
           <div className="space-y-1">
             <label className="text-sm">Backstage area name</label>
-            <Input value={form.areaName} onChange={(e) => setField('areaName', e.target.value)} placeholder="Main Stage" />
+            <Input aria-label="Backstage area name" value={form.areaName} onChange={(e) => setField('areaName', e.target.value)} placeholder="Main Stage" />
           </div>
           <div className="space-y-1">
             <label className="text-sm">Intermission length (minutes)</label>
-            <Input type="number" min={0} value={form.intermissionMinutes} onChange={(e) => setField('intermissionMinutes', Math.max(0, Number(e.target.value) || 0))} />
+            <Input aria-label="Intermission length (minutes)" type="number" min={0} value={form.intermissionMinutes} onChange={(e) => setField('intermissionMinutes', Math.max(0, Number(e.target.value) || 0))} />
           </div>
         </div>
         <div className="rounded-md border bg-muted/30 p-4 space-y-3">
@@ -664,13 +699,13 @@ export default function LiveShowAdmin({ showId: fixedShowId }: { showId?: string
           </p>
           <div className="flex flex-wrap gap-2">
             {(['A', 'B'] as const).map((key) => {
-              const name = key === 'A' ? mics?.castAName ?? 'Cast X' : mics?.castBName ?? 'Cast Z';
+              const name = castLabel(key === 'A' ? mics?.castAName : mics?.castBName, key === 'A' ? 'First cast' : 'Second cast');
               const on = (mics?.cast ?? 'A') === key;
               return (
                 <button type="button" key={key} disabled={!showId || switchingCast}
                   onClick={() => void switchCast(key)}
                   className={cn('rounded-full border px-3 py-1 text-sm transition disabled:opacity-50',
-                    on ? 'border-primary bg-primary/15 text-primary font-medium' : 'border-border text-muted-foreground hover:border-primary/50')}>
+                    on ? 'border-primary bg-primary/15 text-primary-text font-medium' : 'border-border text-muted-foreground hover:border-primary/50')}>
                   {name}{on ? ' · on stage' : ''}
                 </button>
               );
@@ -680,12 +715,12 @@ export default function LiveShowAdmin({ showId: fixedShowId }: { showId?: string
           <div className="grid sm:grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className="text-xs font-medium">First cast name</label>
-              <Input defaultValue={mics?.castAName ?? 'Cast X'} maxLength={40} key={`a-${mics?.castAName ?? ''}`}
+              <Input aria-label="First cast name" defaultValue={mics?.castAName ?? ''} placeholder="Cast X" maxLength={40} key={`a-${mics?.castAName ?? ''}`}
                 onBlur={(e) => void renameCast('castAName', e.target.value)} />
             </div>
             <div className="space-y-1">
               <label className="text-xs font-medium">Second cast name</label>
-              <Input defaultValue={mics?.castBName ?? 'Cast Z'} maxLength={40} key={`b-${mics?.castBName ?? ''}`}
+              <Input aria-label="Second cast name" defaultValue={mics?.castBName ?? ''} placeholder="Cast Z" maxLength={40} key={`b-${mics?.castBName ?? ''}`}
                 onBlur={(e) => void renameCast('castBName', e.target.value)} />
             </div>
           </div>
@@ -705,11 +740,11 @@ export default function LiveShowAdmin({ showId: fixedShowId }: { showId?: string
           <div className="grid sm:grid-cols-[1fr_140px] gap-3">
             <div className="space-y-1">
               <label className="text-xs font-medium">Default warning message</label>
-              <Input value={form.movementMessage} maxLength={400} placeholder="Please do not move this screen" onChange={(e) => setField('movementMessage', e.target.value)} />
+              <Input aria-label="Default warning message" value={form.movementMessage} maxLength={400} placeholder="Please do not move this screen" onChange={(e) => setField('movementMessage', e.target.value)} />
             </div>
             <div className="space-y-1">
               <label className="text-xs font-medium">Re-warn after (seconds)</label>
-              <Input type="number" min={10} max={600} value={form.movementSeconds} onChange={(e) => setField('movementSeconds', Math.max(10, Math.min(600, Number(e.target.value) || 30)))} />
+              <Input aria-label="Re-warn after (seconds)" type="number" min={10} max={600} value={form.movementSeconds} onChange={(e) => setField('movementSeconds', Math.max(10, Math.min(600, Number(e.target.value) || 30)))} />
             </div>
           </div>
           <div className="space-y-2">
@@ -720,7 +755,7 @@ export default function LiveShowAdmin({ showId: fixedShowId }: { showId?: string
                 return (
                   <button type="button" key={m.id}
                     onClick={() => setField('movementAdmins', on ? form.movementAdmins.filter((id) => id !== m.id) : [...form.movementAdmins, m.id])}
-                    className={cn('rounded-full border px-3 py-1 text-xs transition', on ? 'border-primary bg-primary/15 text-primary font-medium' : 'border-border text-muted-foreground hover:border-primary/50')}>
+                    className={cn('rounded-full border px-3 py-1 text-xs transition', on ? 'border-primary bg-primary/15 text-primary-text font-medium' : 'border-border text-muted-foreground hover:border-primary/50')}>
                     {m.firstName} {m.lastName}
                   </button>
                 );
@@ -777,14 +812,14 @@ export default function LiveShowAdmin({ showId: fixedShowId }: { showId?: string
                     <Button size="icon" variant="ghost" className="h-7 w-7" title="Move this scene down" aria-label="Move this scene down" disabled={i === rows.length - 1} onClick={() => setRows((r) => { const c = [...r]; [c[i + 1], c[i]] = [c[i], c[i + 1]]; return c; })}><ArrowDown className="h-3.5 w-3.5" /></Button>
                   </div>
                   <div className="flex items-center gap-1 ml-auto">
-                    {ls.currentSceneIndex === i && <span className="text-[10px] uppercase tracking-wide text-primary font-semibold px-1.5 py-0.5 rounded bg-primary/10">On stage</span>}
+                    {ls.currentSceneIndex === i && <span className="text-[10px] uppercase tracking-wide text-primary-text font-semibold px-1.5 py-0.5 rounded bg-primary/10">On stage</span>}
                     <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" title="Remove this scene" aria-label="Remove this scene" onClick={() => setRows((r) => r.filter((_, idx) => idx !== i))}><Trash2 className="h-3.5 w-3.5" /></Button>
                   </div>
                 </div>
                 <div className="grid sm:grid-cols-[120px_1fr_100px] gap-3">
                   <Input value={row.label} placeholder="Label" onChange={(e) => setRows((r) => r.map((x, idx) => (idx === i ? { ...x, label: e.target.value } : x)))} />
                   <Input value={row.title} placeholder="Scene title" onChange={(e) => setRows((r) => r.map((x, idx) => (idx === i ? { ...x, title: e.target.value } : x)))} />
-                  <Input type="number" min={0} value={row.minutes} onChange={(e) => setRows((r) => r.map((x, idx) => (idx === i ? { ...x, minutes: e.target.value } : x)))} />
+                  <Input aria-label="Minutes this scene runs for" title="Minutes this scene runs for" type="number" min={0} value={row.minutes} onChange={(e) => setRows((r) => r.map((x, idx) => (idx === i ? { ...x, minutes: e.target.value } : x)))} />
                 </div>
                 <Input value={row.castText} placeholder="Cast on stage (comma separated)" onChange={(e) => setRows((r) => r.map((x, idx) => (idx === i ? { ...x, castText: e.target.value } : x)))} />
                 <Textarea value={row.propsText} placeholder="Props on stage / to hand (one per line)" rows={2} onChange={(e) => setRows((r) => r.map((x, idx) => (idx === i ? { ...x, propsText: e.target.value } : x)))} />

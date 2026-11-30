@@ -47,7 +47,7 @@ export default function Widget() {
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <div className="w-full max-w-sm rounded-3xl border bg-card p-5 shadow-xl">
         <div className="mb-3 flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-primary">Next call</span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-primary-text">Next call</span>
           <button
             type="button"
             onClick={() => void load()}
@@ -76,7 +76,7 @@ export default function Widget() {
               <span className="text-3xl font-semibold">{time || 'Time TBC'}</span>
               <span className="text-sm text-muted-foreground">{describeDay(next.date)}</span>
             </div>
-            {until ? <div className="mt-1 text-sm font-medium text-primary">{until}</div> : null}
+            {until ? <div className="mt-1 text-sm font-medium text-primary-text">{until}</div> : null}
             <div className="mt-5 flex gap-2">
               <Link
                 to="/attendance"

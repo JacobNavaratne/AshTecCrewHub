@@ -29,10 +29,11 @@ export default function SubEventRow({ ev, onPick, disabled, showInvite, readOnly
       <div className="flex flex-col md:flex-row md:items-start gap-3">
         <div className="flex-1 min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <h4 className="font-semibold">{ev.title}</h4>
+            {/* Ticket af2c9278: this used to be an h4 under an h1, skipping a level. */}
+            <h3 className="font-semibold">{ev.title}</h3>
             {ev.subtype && <Badge variant="outline">{ev.subtype}</Badge>}
             <Badge variant="outline" className={IMPORTANCE_STYLE[ev.importance]}>{ev.importance}</Badge>
-            {!readOnly && !ev.status && !locked && <Badge className="bg-primary/20 text-primary border-primary/30" variant="outline">Needs response</Badge>}
+            {!readOnly && !ev.status && !locked && <Badge className="bg-primary/20 text-primary-text border-primary/30" variant="outline">Needs response</Badge>}
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
             <span className="flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" />{fmtDate(ev.date, ev.dateTbc)}</span>
@@ -50,9 +51,9 @@ export default function SubEventRow({ ev, onPick, disabled, showInvite, readOnly
           )}
           {ev.description && <p className="text-sm">{ev.description}</p>}
           {ev.thingsToBring && (
-            <p className="text-sm flex gap-1"><Backpack className="h-3.5 w-3.5 mt-0.5 shrink-0 text-primary" />Bring: {ev.thingsToBring}</p>
+            <p className="text-sm flex gap-1"><Backpack className="h-3.5 w-3.5 mt-0.5 shrink-0 text-primary-text" />Bring: {ev.thingsToBring}</p>
           )}
-          <p className="text-xs text-muted-foreground font-mono">{dueLabel(ev.dueDate, ev.dueUnknown)}</p>
+          {dueLabel(ev.dueDate, ev.dueUnknown) && <p className="text-xs text-muted-foreground font-mono">{dueLabel(ev.dueDate, ev.dueUnknown)}</p>}
           {ev.status === 'Not Attending' && ev.reason && <p className="text-xs text-red-700 dark:text-red-400">Reason: {ev.reason}</p>}
         </div>
         {readOnly ? (

@@ -1168,6 +1168,12 @@ CREATE TABLE IF NOT EXISTS "CatWallets" (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS "CatWallets_member_idx" ON "CatWallets" ("member");
 
+-- Ticket 32a4a816: admins had no way to give coins, so a member who did
+-- something helpful that the hub does not record (carrying the flight case,
+-- staying late to strike) had nothing to show for it. `bonus` is coins an
+-- admin has handed over on top of the earned balance.
+ALTER TABLE "CatWallets" ADD COLUMN IF NOT EXISTS "bonus" integer NOT NULL DEFAULT 0;
+
 -- Ticket 7e928a80 ("A live stream"): stage left watching stage right.
 -- One row per screen or phone that has opted in to video. `sharing` is true while
 -- that device is offering a camera; `watching` is the deviceKey this device has

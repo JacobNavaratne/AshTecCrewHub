@@ -34,10 +34,10 @@ function Section({ n, title, children }: { n: number; title: string; children: R
   return (
     <section id={`s${n}`} className="scroll-mt-24 space-y-3">
       <h2 className="text-2xl font-bold tracking-tight">
-        <span className="mr-2 font-mono text-primary">{n}.</span>
+        <span className="mr-2 font-mono text-primary-text">{n}.</span>
         {title}
       </h2>
-      <div className="space-y-3 leading-relaxed text-muted-foreground [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_li]:mt-1.5 [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:pl-5">
+      <div className="space-y-3 leading-relaxed text-muted-foreground [&_a]:text-primary-text [&_a]:underline [&_a]:underline-offset-4 [&_li]:mt-1.5 [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:pl-5">
         {children}
       </div>
     </section>
@@ -48,7 +48,7 @@ export default function Privacy() {
   return (
     <PublicLayout>
       <article className="mx-auto max-w-3xl px-4 pt-12 pb-24">
-        <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+        <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary-text">
           <ShieldCheck className="h-3.5 w-3.5" /> Privacy
         </span>
         <h1 className="mt-4 text-balance text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
@@ -60,7 +60,7 @@ export default function Privacy() {
           This Privacy Notice for the <strong className="text-foreground">AshTec Crew Hub</strong> describes how and
           why we access, collect, store, use and share (&ldquo;process&rdquo;) your personal information when you use
           our services, including when you visit{' '}
-          <a href="https://ashtec.dino.icu/" className="text-primary underline underline-offset-4">ashtec.dino.icu</a>,
+          <a href="https://ashtec.dino.icu/" className="text-primary-text underline underline-offset-4">ashtec.dino.icu</a>,
           sign in to the crew hub, or use one of our apps (the macOS and Wear OS apps).
         </p>
         <p className="mt-3 leading-relaxed text-muted-foreground">
@@ -88,7 +88,7 @@ export default function Privacy() {
             {TOC.map((t, i) => (
               <li key={t}>
                 <a href={`#s${i + 1}`} className="text-muted-foreground hover:text-foreground">
-                  <span className="font-mono text-primary">{i + 1}.</span> {t}
+                  <span className="font-mono text-primary-text">{i + 1}.</span> {t}
                 </a>
               </li>
             ))}
@@ -223,7 +223,7 @@ export default function Privacy() {
 
           <Section n={11} title="How can you review, update or delete your data?">
             <p>You can review and update most of your own information straight away in{' '}
-              <Link to="/profile" className="text-primary underline underline-offset-4">Settings</Link>{' '}
+              <Link to="/profile" className="text-primary-text underline underline-offset-4">Settings</Link>{' '}
               once you are signed in &mdash; your name, year, roles, picture, skills and the privacy of each of those.
               You can also see the devices you are signed in on and sign them out.
             </p>

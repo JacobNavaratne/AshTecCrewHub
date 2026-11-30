@@ -43,7 +43,7 @@ export default function About() {
           style={{ background: 'radial-gradient(closest-side, rgba(236,55,80,0.35), transparent 70%)' }}
         />
         <div className="relative mx-auto max-w-6xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary-text">
             <Users className="h-3.5 w-3.5" /> About the crew
           </span>
           <h1 className="mt-4 max-w-3xl text-balance text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl">
@@ -72,7 +72,7 @@ export default function About() {
             {DEPARTMENTS.map((d) => (
               <div key={d.name} className="rounded-2xl border bg-card p-5 transition-colors hover:border-primary/40">
                 <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-primary/25 bg-primary/10">
-                  <d.icon className="h-5 w-5 text-primary" />
+                  <d.icon className="h-5 w-5 text-primary-text" />
                 </span>
                 <h3 className="font-semibold">{d.name}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{d.body}</p>
@@ -82,7 +82,7 @@ export default function About() {
           <div className="mt-6 flex flex-wrap gap-2">
             {ROLES.map((r) => (
               <span key={r} className="inline-flex items-center gap-2 rounded-xl border bg-background px-3.5 py-2 text-sm">
-                <Wand2 className="h-3.5 w-3.5 text-primary" /> {r}
+                <Wand2 className="h-3.5 w-3.5 text-primary-text" /> {r}
               </span>
             ))}
           </div>
@@ -96,7 +96,7 @@ export default function About() {
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {TIMELINE.map((t) => (
               <div key={t.n} className="rounded-2xl border bg-card p-5">
-                <span className="font-mono text-sm text-primary">{t.n}</span>
+                <span className="font-mono text-sm text-primary-text">{t.n}</span>
                 <h3 className="mt-2 font-semibold">{t.title}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t.body}</p>
               </div>
@@ -109,14 +109,14 @@ export default function About() {
       <section className="px-4 pb-24">
         <div className="mx-auto max-w-6xl">
           <div className="rounded-3xl border bg-card p-6 sm:p-10">
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary-text">
               <Cable className="h-3.5 w-3.5" /> The kit
             </span>
             <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">What we run the show on.</h2>
             <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {KIT.map((k) => (
                 <div key={k.label} className="flex items-center gap-3 rounded-xl border bg-background px-4 py-3">
-                  <k.icon className="h-5 w-5 shrink-0 text-primary" />
+                  <k.icon className="h-5 w-5 shrink-0 text-primary-text" />
                   <span className="text-sm font-medium">{k.label}</span>
                 </div>
               ))}
@@ -129,7 +129,7 @@ export default function About() {
       <section className="px-4 pb-24">
         <div className="mx-auto max-w-6xl">
           <div className="relative overflow-hidden rounded-3xl border bg-card p-8 text-center sm:p-12">
-            <Sparkles className="mx-auto h-7 w-7 text-primary" />
+            <Sparkles className="mx-auto h-7 w-7 text-primary-text" />
             <h2 className="mt-4 text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">Come and try it.</h2>
             <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
               You do not need any experience. Turn up to a session, see what the crew does, and decide from there.

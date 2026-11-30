@@ -174,7 +174,7 @@ export default function QrScanner({ open, onToken, onClose }: {
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><Camera className="h-4 w-4 text-primary" />Scan a check-in code</DialogTitle>
+          <DialogTitle className="flex items-center gap-2"><Camera className="h-4 w-4 text-primary-text" />Scan a check-in code</DialogTitle>
           <DialogDescription>Point the camera at the member’s QR code.</DialogDescription>
         </DialogHeader>
 

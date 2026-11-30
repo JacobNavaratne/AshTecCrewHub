@@ -179,7 +179,7 @@ ${lines ? `<ul>${lines}</ul>` : '<p style="color:#777">No rehearsals or performa
     <div className="space-y-5">
       <div className="rounded-2xl border bg-card p-5 space-y-4">
         <div className="flex items-center gap-2">
-          <Phone className="h-5 w-5 text-primary" />
+          <Phone className="h-5 w-5 text-primary-text" />
           <h2 className="text-lg font-semibold">Mobile phone excuse form</h2>
         </div>
         <p className="text-sm text-muted-foreground">
@@ -220,7 +220,7 @@ ${lines ? `<ul>${lines}</ul>` : '<p style="color:#777">No rehearsals or performa
                       {showId === 'all' && e.showIds.length ? ` · ${e.showIds.map(showName).join(', ')}` : ''}
                     </p>
                   </div>
-                  <Badge variant="outline" className={e.type === 'Performance' ? 'border-pink-500/40 text-pink-400' : 'border-sky-500/40 text-sky-700 dark:text-sky-400'}>{e.type}</Badge>
+                  <Badge variant="outline" className={e.type === 'Performance' ? 'border-pink-500/40 text-pink-700 dark:text-pink-400' : 'border-sky-500/40 text-sky-700 dark:text-sky-400'}>{e.type}</Badge>
                 </li>
               ))}
             </ul>
@@ -446,7 +446,7 @@ ${groupsHtml}
     <div className="space-y-5">
       <div className="rounded-2xl border bg-card p-5 space-y-4">
         <div className="flex items-center gap-2">
-          <Mail className="h-5 w-5 text-primary" />
+          <Mail className="h-5 w-5 text-primary-text" />
           <h2 className="text-lg font-semibold">Parent / guardian information letter</h2>
         </div>
         <p className="text-sm text-muted-foreground">
@@ -729,7 +729,7 @@ export default function Tools() {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
       <div>
-        <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight"><Wrench className="h-6 w-6 text-primary" />Tools</h1>
+        <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight"><Wrench className="h-6 w-6 text-primary-text" />Tools</h1>
         <p className="mt-1 text-sm text-muted-foreground">Handy extras for the crew.</p>
       </div>
       <ParentInfoLetter />

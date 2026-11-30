@@ -9,6 +9,7 @@ import { Textarea } from '@project/components/ui/textarea';
 import { Checkbox } from '@project/components/ui/checkbox';
 import { Switch } from '@project/components/ui/switch';
 import { Badge } from '@project/components/ui/badge';
+import { Skeleton } from '@project/components/ui/skeleton';
 import { Bell, Cat, GraduationCap, MessageCircle, Plus, Settings2, SlidersHorizontal, Tag, Trash2, X } from 'lucide-react';
 import { useAppSettings, refreshAppSettings } from '../../lib/appSettings';
 import {
@@ -35,8 +36,15 @@ export default function AdminSettings() {
   // Tickets d1ae2a76 / 09b3e402 / 26239458: the site-wide default for support
   // email. Each member can override it in their own profile.
   const [summaryMode, setSummaryMode] = useState<'per-ticket' | 'daily'>('per-ticket');
+  // Tickets a7137f22 / 86ae0368: the page used to look finished while the
+  // server half of the settings was still on its way, so an admin could change
+  // a switch that had not loaded yet. It now says it is loading.
+  const [ready, setReady] = useState(false);
   useEffect(() => {
-    adminGetSupportSettings({}).then((r) => setSummaryMode(r.mode as 'per-ticket' | 'daily')).catch(() => {});
+    adminGetSupportSettings({})
+      .then((r) => setSummaryMode(r.mode as 'per-ticket' | 'daily'))
+      .catch(() => {})
+      .finally(() => setReady(true));
   }, []);
   const setDaily = async (daily: boolean) => {
     const prev = summaryMode;
@@ -86,10 +94,19 @@ export default function AdminSettings() {
     <div className="admin-settings-page mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight">
-          <Settings2 className="h-7 w-7 text-primary" /> ATCMS Settings
+          <Settings2 className="h-7 w-7 text-primary-text" /> ATCMS Settings
         </h1>
         <p className="mt-1 text-muted-foreground">The knobs for the whole crew hub, in one place.</p>
       </div>
+
+      {!ready && (
+        <div className="space-y-3" role="status" aria-live="polite" aria-busy="true">
+          <span className="sr-only">Loading settings…</span>
+          <Skeleton className="h-20 rounded-2xl" />
+          <Skeleton className="h-20 rounded-2xl" />
+          <Skeleton className="h-20 rounded-2xl" />
+        </div>
+      )}
 
       {/* Ticket 26239458: the cards-or-lists choice is a per-device preference, so
           it now lives in the member's own profile with the other device settings.
@@ -98,7 +115,7 @@ export default function AdminSettings() {
       {/* Support email default (tickets d1ae2a76 / 09b3e402 / 26239458) */}
       <Fold page="admin-settings" id="support-email" pad="p-5" bodyClass="space-y-3"
       header={<>
-      <h2 className="flex items-center gap-2 font-semibold"><MessageCircle className="h-4 w-4 text-primary" /> Support email</h2>
+      <h2 className="flex items-center gap-2 font-semibold"><MessageCircle className="h-4 w-4 text-primary-text" /> Support email</h2>
       </>}>
         <label className="flex items-start justify-between gap-3 cursor-pointer">
           <span>
@@ -115,7 +132,7 @@ export default function AdminSettings() {
       {/* Branding */}
       <Fold page="admin-settings" id="branding" pad="p-5" bodyClass="space-y-3"
       header={<>
-      <h2 className="flex items-center gap-2 font-semibold"><Tag className="h-4 w-4 text-primary" /> Branding</h2>
+      <h2 className="flex items-center gap-2 font-semibold"><Tag className="h-4 w-4 text-primary-text" /> Branding</h2>
       </>}>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1"><Label htmlFor="platform">Platform name</Label><Input id="platform" value={platformName} onChange={(e) => setPlatformName(e.target.value)} maxLength={60} /></div>
@@ -129,7 +146,7 @@ export default function AdminSettings() {
       {/* Features */}
       <Fold page="admin-settings" id="features" pad="p-5" bodyClass="space-y-3"
       header={<>
-      <h2 className="flex items-center gap-2 font-semibold"><SlidersHorizontal className="h-4 w-4 text-primary" /> Features</h2>
+      <h2 className="flex items-center gap-2 font-semibold"><SlidersHorizontal className="h-4 w-4 text-primary-text" /> Features</h2>
       </>}>
         <p className="text-sm text-muted-foreground">Turn whole parts of the app off. A switch off hides the nav entry for everyone.</p>
         <div className="grid gap-2 sm:grid-cols-2">
@@ -148,7 +165,7 @@ export default function AdminSettings() {
       {/* Cat */}
       <Fold page="admin-settings" id="the-cat" pad="p-5" bodyClass="space-y-3"
       header={<>
-      <h2 className="flex items-center gap-2 font-semibold"><Cat className="h-4 w-4 text-primary" /> The cat</h2>
+      <h2 className="flex items-center gap-2 font-semibold"><Cat className="h-4 w-4 text-primary-text" /> The cat</h2>
       </>}>
         <div className="flex flex-wrap items-end gap-3">
           <div className="space-y-1">
@@ -165,7 +182,7 @@ export default function AdminSettings() {
       {/* Skills */}
       <Fold page="admin-settings" id="skills" pad="p-5" bodyClass="space-y-3"
       header={<>
-      <h2 className="flex items-center gap-2 font-semibold"><GraduationCap className="h-4 w-4 text-primary" /> Skills</h2>
+      <h2 className="flex items-center gap-2 font-semibold"><GraduationCap className="h-4 w-4 text-primary-text" /> Skills</h2>
       </>}>
         <div className="flex flex-wrap gap-1.5">
           {skills.map((s) => (
@@ -193,7 +210,7 @@ export default function AdminSettings() {
       {/* Option lists */}
       <Fold page="admin-settings" id="crew-options" pad="p-5" bodyClass="space-y-3"
       header={<>
-      <h2 className="flex items-center gap-2 font-semibold"><Tag className="h-4 w-4 text-primary" /> Crew options</h2>
+      <h2 className="flex items-center gap-2 font-semibold"><Tag className="h-4 w-4 text-primary-text" /> Crew options</h2>
       </>}>
         <p className="text-sm text-muted-foreground">The lists every picker draws from. Removing one does not unassign it from anyone already set.</p>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -261,7 +278,7 @@ function NotificationHealth() {
   return (
     <Fold page="admin-settings" id="notifications" pad="p-5" bodyClass="space-y-3"
       header={<>
-      <h2 className="flex items-center gap-2 font-semibold"><Bell className="h-4 w-4 text-primary" /> Notifications</h2>
+      <h2 className="flex items-center gap-2 font-semibold"><Bell className="h-4 w-4 text-primary-text" /> Notifications</h2>
       </>}>
       <p className="text-sm text-muted-foreground">
         Who has a device set up to receive alerts, and on which push service. Send a test to one person to see

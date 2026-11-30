@@ -51,6 +51,8 @@ export function countdown(date: string | null, time: string | null): string | nu
   const hours = Math.floor(mins / 60);
   const rem = mins % 60;
   if (hours < 24) return rem ? `in ${hours}h ${rem}m` : `in ${hours}h`;
-  const days = Math.round(hours / 24);
-  return `in ${days} day${days === 1 ? '' : 's'}`;
+  /* Ticket a4b1ebc2: past a day, the caller already prints "Tomorrow" or
+     "Mon 4 Nov" next to this, and "in 1 day" beside "Tomorrow" reads as two
+     different facts. Day-scale counts are left to the day label. */
+  return null;
 }

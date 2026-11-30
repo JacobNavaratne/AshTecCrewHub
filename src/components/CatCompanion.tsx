@@ -169,7 +169,7 @@ export default function CatCompanion() {
             exit={{ opacity: 0, scale: 0.9, y: 8 }}
             className="absolute bottom-[calc(100%+6px)] right-0 z-20 w-max max-w-[220px] rounded-2xl rounded-br-sm border bg-card px-3 py-2 text-sm shadow-lg"
           >
-            <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-primary">
+            <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-primary-text">
               <Cat className="h-3 w-3" />{catName}
               <button
                 type="button"

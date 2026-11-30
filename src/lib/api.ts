@@ -157,6 +157,13 @@ export type AdminGetTicketInputType = NonNullable<_AdminGetTicketCfg['inputSchem
 export type AdminGetTicketOutputType = Awaited<ReturnType<_AdminGetTicketCfg['execute']>>;
 export const adminGetTicket = createCaller<AdminGetTicketInputType, AdminGetTicketOutputType>('adminGetTicket');
 
+import type { default as _AdminGrantCatCoinsEp } from '../api/adminGrantCatCoins';
+
+type _AdminGrantCatCoinsCfg = typeof _AdminGrantCatCoinsEp;
+export type AdminGrantCatCoinsInputType = NonNullable<_AdminGrantCatCoinsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_AdminGrantCatCoinsCfg['execute']>[0]['input'];
+export type AdminGrantCatCoinsOutputType = Awaited<ReturnType<_AdminGrantCatCoinsCfg['execute']>>;
+export const adminGrantCatCoins = createCaller<AdminGrantCatCoinsInputType, AdminGrantCatCoinsOutputType>('adminGrantCatCoins');
+
 import type { default as _AdminImportLiveShowScenesEp } from '../api/adminImportLiveShowScenes';
 
 type _AdminImportLiveShowScenesCfg = typeof _AdminImportLiveShowScenesEp;
@@ -1087,6 +1094,7 @@ export const api = {
   adminGetSupport,
   adminGetSupportSettings,
   adminGetTicket,
+  adminGrantCatCoins,
   adminImportLiveShowScenes,
   adminLiveShowControl,
   adminLiveShowDevice,

@@ -35,9 +35,9 @@ const typeCard = (t: string) =>
     : isClubSession(t) ? 'border-emerald-500/30 bg-emerald-500/5'
       : 'border-sky-500/30 bg-sky-500/5';
 const typeChip = (t: string) =>
-  t === 'Performance' ? 'bg-pink-500/15 text-pink-300 border-pink-500/30'
-    : isClubSession(t) ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-      : 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+  t === 'Performance' ? 'bg-pink-500/15 text-pink-600 dark:text-pink-300 border-pink-500/30'
+    : isClubSession(t) ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
+      : 'bg-sky-500/15 text-sky-600 dark:text-sky-300 border-sky-500/30';
 
 /** Local YYYY-MM-DD. toISOString would shift the day across the UTC boundary. */
 const iso = (d: Date) =>
@@ -261,13 +261,13 @@ export default function Calendar() {
       )}
       {(e.startTime || e.endTime) && (
         <p className="text-xs text-muted-foreground flex items-center gap-1.5 font-mono">
-          <span className="text-primary">●</span> {formatEventTimeRange(e.startTime ?? null, e.endTime ?? null)}
+          <span className="text-primary-text">●</span> {formatEventTimeRange(e.startTime ?? null, e.endTime ?? null)}
         </p>
       )}
       {e.description && <p className="text-sm leading-relaxed whitespace-pre-line">{e.description}</p>}
       {e.thingsToBring && (
         <p className="text-xs flex items-start gap-1.5">
-          <ListChecks className="h-3.5 w-3.5 shrink-0 mt-0.5 text-primary" />
+          <ListChecks className="h-3.5 w-3.5 shrink-0 mt-0.5 text-primary-text" />
           <span><span className="text-muted-foreground">Bring: </span>{e.thingsToBring}</span>
         </p>
       )}
@@ -424,7 +424,7 @@ export default function Calendar() {
                       <span
                         className={cn(
                           'text-xs tabular-nums w-6 h-6 inline-flex items-center justify-center rounded-full',
-                          isToday ? 'bg-primary text-primary-foreground font-semibold' : inMonth ? '' : 'text-muted-foreground/50',
+                          isToday ? 'bg-primary text-primary-foreground font-semibold' : inMonth ? '' : 'text-muted-foreground',
                         )}
                       >
                         {day.getDate()}
@@ -507,7 +507,7 @@ export default function Calendar() {
                   {(e.startTime || e.endTime) && ` · ${formatEventTimeRange(e.startTime ?? null, e.endTime ?? null)}`}
                 </p>
                 {e.description && <p className="text-xs text-muted-foreground line-clamp-2">{e.description}</p>}
-                <p className="text-[11px] text-primary">Click for details</p>
+                <p className="text-[11px] text-primary-text">Click for details</p>
               </button>
             ))}
           </div>

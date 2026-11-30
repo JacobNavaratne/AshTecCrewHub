@@ -43,8 +43,13 @@ export function SignInPanel({ onSent, callbackURL = '/' }: { onSent?: () => void
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Tickets e5d3702e + 4be709c6: the button used to be disabled, so pressing
+    // it with rubbish in the box did nothing at all and looked broken. Now it
+    // always submits and the form says what is wrong.
     if (!valid) {
-      if (local && domains.length > 1) setDomainHint('Choose your school above, or type the whole address.');
+      if (!email.trim()) setProblem('Type your school email address first.');
+      else if (local && domains.length > 1) setDomainHint('Choose your school above, or type the whole address.');
+      else setProblem(`That does not look like an email address. Try something like name${domains[0] ? `@${domains[0]}` : '@ashfordschool.co.uk'}.`);
       return;
     }
     setDomainHint('');
@@ -84,7 +89,7 @@ export function SignInPanel({ onSent, callbackURL = '/' }: { onSent?: () => void
     return (
       <div className="space-y-4 text-center">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-primary/30 bg-primary/15">
-          <Mail className="h-6 w-6 text-primary" />
+          <Mail className="h-6 w-6 text-primary-text" />
         </div>
         <h2 className="text-2xl font-semibold">
           {sent.firstName ? `On its way, ${sent.firstName}` : 'On its way'}
@@ -114,17 +119,20 @@ export function SignInPanel({ onSent, callbackURL = '/' }: { onSent?: () => void
             setEmail(e.target.value);
             setProblem(null);
           }}
-          placeholder={domains.length === 1 ? `you${domains[0]}` : 'you@ashfordschool.co.uk'}
+          placeholder={domains.length === 1 ? `name${domains[0]}` : 'name@your school'}
           autoComplete="email"
         />
-        {/* Ticket 6: the suffix, one tap away. */}
-        {local !== '' && domains.length > 0 && (
+        {/* Ticket 6: the suffix, one tap away. Ticket 4be709c6: the chips used
+            to appear only once you had typed, so nobody knew they were there. */}
+        {domains.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
             {domains.map((d) => (
               <button
                 key={d}
                 type="button"
-                className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                disabled={!local}
+                title={local ? `Use ${local}@${d}` : 'Type your name in the box first'}
+                className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 onClick={() => { setEmail(`${local}@${d}`); setProblem(null); setDomainHint(''); }}
               >
                 @{d}
@@ -132,13 +140,13 @@ export function SignInPanel({ onSent, callbackURL = '/' }: { onSent?: () => void
             ))}
           </div>
         )}
-        {local !== '' && domains.length > 1 && (
-          <p className="text-xs text-muted-foreground">Pick your school from the list, or type the whole address.</p>
+        {domains.length > 1 && (
+          <p className="text-xs text-muted-foreground">Type your name, then pick your school from the list. Or type the whole address.</p>
         )}
         {domainHint && <p className="text-xs text-destructive">{domainHint}</p>}
       </div>
       {problem && <p className="text-sm text-destructive">{problem}</p>}
-      <Button className="h-12 w-full rounded-full text-base" disabled={!valid || busy}>
+      <Button className="h-12 w-full rounded-full text-base" disabled={busy}>
         {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}
         Email me a sign-in link
       </Button>

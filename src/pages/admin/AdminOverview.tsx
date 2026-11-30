@@ -45,7 +45,7 @@ export default function AdminOverview() {
           to="/admin/support"
           className="flex items-center gap-3 rounded-2xl border border-primary/25 bg-primary/[0.04] px-4 py-3 transition-colors hover:bg-primary/[0.08]"
         >
-          <LifeBuoy className="h-5 w-5 text-primary" />
+          <LifeBuoy className="h-5 w-5 text-primary-text" />
           <span className="font-medium">
             {supportAwaiting} support {supportAwaiting === 1 ? 'ticket is' : 'tickets are'} waiting on you
           </span>
@@ -60,7 +60,7 @@ export default function AdminOverview() {
               to={t.to}
               className="group hc-lift rounded-2xl border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-primary/[0.04]"
             >
-              <t.icon className="h-5 w-5 text-primary" />
+              <t.icon className="h-5 w-5 text-primary-text" />
               <p className="mt-3 font-semibold">{t.label}</p>
               <p className="text-sm text-muted-foreground">{t.blurb}</p>
             </Link>
@@ -74,7 +74,7 @@ export default function AdminOverview() {
               to={t.to}
               className={cn('flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50')}
             >
-              <t.icon className="h-5 w-5 shrink-0 text-primary" />
+              <t.icon className="h-5 w-5 shrink-0 text-primary-text" />
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{t.label}</span>
                 <span className="block text-sm text-muted-foreground">{t.blurb}</span>
@@ -85,7 +85,7 @@ export default function AdminOverview() {
       )}
 
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-4 text-sm text-muted-foreground">
-        <CalendarDays className="h-4 w-4 text-primary" />
+        <CalendarDays className="h-4 w-4 text-primary-text" />
         Signed in as {me.firstName} {me.lastName}
       </div>
     </div>

@@ -71,7 +71,7 @@ export default function EmailLog() {
   );
   const Meta = ({ e }: { e: Mail }) => (
     <div className="flex flex-wrap gap-1.5 items-center">
-      <Badge variant="outline" className="border-primary/40 text-primary">{e.purpose}</Badge>
+      <Badge variant="outline" className="border-primary/40 text-primary-text">{e.purpose}</Badge>
       {e.showIds.map((id) => <Badge key={id} variant="secondary">{data.shows.find((s) => s.id === id)?.code || '?'}</Badge>)}
       <span className="text-xs font-mono text-muted-foreground ml-2">{fmtWhen(e.sentAt)}</span>
     </div>
@@ -110,7 +110,7 @@ export default function EmailLog() {
             <CollapsibleContent className="divide-y border-t">{g.map((e) => <Row key={e.id} e={e} nested />)}</CollapsibleContent>
           </Collapsible>
         ))}
-        {shown.length < groups.length && <button className="w-full p-3 text-sm text-primary" onClick={() => setPage(page + 1)}>Load more</button>}
+        {shown.length < groups.length && <button className="w-full p-3 text-sm text-primary-text" onClick={() => setPage(page + 1)}>Load more</button>}
       </div>
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
         <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto">

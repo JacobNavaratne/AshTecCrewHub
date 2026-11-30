@@ -48,22 +48,33 @@ export function fmtDate(d: string | null, tbc = false) {
   return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-export function dueLabel(d: string | null, unknown: boolean) {
-  if (unknown || !d) return 'Deadline: to be confirmed';
+// Ticket cc0063ea: with no date set this printed "Deadline: to be confirmed" on
+// every event in the app, which says nothing. It returns null now and the
+// caller leaves the line out, except on the admin pages that manage deadlines.
+export function dueLabel(d: string | null, unknown: boolean): string | null {
+  if (unknown || !d) return null;
   return `${isPastDue(d, unknown) ? 'Closed' : 'Respond by'} ${fmtDate(d)}`;
 }
 
+// Ticket 904fbdb7: the seeded cast names ("Cast X", "Cast Z") were shown to
+// the room on the board. Anything still holding a placeholder is described by
+// what it is instead, until somebody names the casts properly.
+export const castLabel = (name: string | null | undefined, fallback: string) => {
+  const clean = (name ?? '').trim();
+  return clean && !/^cast\s*[a-z]$/i.test(clean) ? clean : fallback;
+};
+
 export const STATUS_STYLE: Record<string, string> = {
-  'Expected Arrival': 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-  Maybe: 'bg-yellow-500/15 text-yellow-400 border-yellow-500/30',
-  'Not Attending': 'bg-red-500/15 text-red-400 border-red-500/30',
+  'Expected Arrival': 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30',
+  Maybe: 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-400 border-yellow-500/30',
+  'Not Attending': 'bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/30',
   'Not Attending Event': 'bg-muted text-muted-foreground border-border',
 };
 
 export const IMPORTANCE_STYLE: Record<string, string> = {
-  High: 'bg-red-500/15 text-red-400 border-red-500/30',
-  Medium: 'bg-yellow-500/15 text-yellow-400 border-yellow-500/30',
-  Low: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+  High: 'bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/30',
+  Medium: 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-400 border-yellow-500/30',
+  Low: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30',
 };
 
 /**

@@ -126,9 +126,9 @@ export default function MemberProfileDialog({
                     {/* Ticket 1b2ed449: a bare text node in a flex row cannot
                         shrink, so a long name pushed the sheet wider than the phone. */}
                     <span className="min-w-0 break-words">{detail.member.firstName} {detail.member.lastName}</span>
-                    {detail.member.isAdmin && <Shield className="h-4 w-4 shrink-0 text-primary" />}
-                    {detail.member.isMaintainer && <Wrench className="h-4 w-4 shrink-0 text-primary" />}
-                    {detail.member.isPreview && <Badge variant="outline" className="bg-primary/20 text-primary border-primary/30">Preview</Badge>}
+                    {detail.member.isAdmin && <Shield className="h-4 w-4 shrink-0 text-primary-text" />}
+                    {detail.member.isMaintainer && <Wrench className="h-4 w-4 shrink-0 text-primary-text" />}
+                    {detail.member.isPreview && <Badge variant="outline" className="bg-primary/20 text-primary-text border-primary/30">Preview</Badge>}
                     {detail.isStaff && <Badge variant="outline">Staff</Badge>}
                     <Badge variant="outline">{detail.member.memberType}</Badge>
                     {detail.member.year && <span className="text-sm font-normal text-muted-foreground">{detail.member.year}</span>}

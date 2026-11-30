@@ -13,6 +13,7 @@ import { cn } from '@project/components/lib/utils';
 import { useMe } from '../lib/me';
 import { playSfx } from '../lib/sfx';
 import { Megaphone, Pin, Plus, Pencil, Trash2, Loader2, X } from 'lucide-react';
+import { Linkified } from '../components/Linkified';
 
 type Item = GetAnnouncementsOutputType['items'][number];
 
@@ -24,9 +25,16 @@ const relTime = (iso: string) => {
   if (mins < 60) return `${mins}m ago`;
   const hrs = Math.floor(mins / 60);
   if (hrs < 24) return `${hrs}h ago`;
+  // Ticket 41faf714: the list mixed bare relative ages with bare dates, so
+  // "3d ago" and "15 Nov" sat next to each other with no way to compare them.
+  // Every row now carries the date, and anything older than a fortnight says
+  // how long ago it was in weeks.
   const days = Math.floor(hrs / 24);
-  if (days < 7) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const date = new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  if (days < 1) return `today, ${date}`;
+  if (days < 14) return `${days}d ago, ${date}`;
+  const weeks = Math.floor(days / 7);
+  return `${date} (${weeks} weeks ago)`;
 };
 
 /**
@@ -69,7 +77,7 @@ export default function Announcements() {
     <div className="space-y-6 hc-stagger">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2"><Megaphone className="h-7 w-7 text-primary" />Announcements</h1>
+          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2"><Megaphone className="h-7 w-7 text-primary-text" />Announcements</h1>
           <p className="text-muted-foreground mt-1">Crew-wide notices. Everyone sees these, and new ones send a push.</p>
         </div>
         {me.isAdmin && !composing && !editing && (
@@ -107,26 +115,30 @@ export default function Announcements() {
             <article key={a.id} className={cn('rounded-2xl border bg-card p-5', a.pinned && 'border-primary/40 bg-primary/5')}>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <h2 className="text-lg font-semibold flex items-center gap-2">
-                  {a.pinned && <Pin className="h-4 w-4 text-primary" />}{a.title}
+                  {a.pinned && <Pin className="h-4 w-4 text-primary-text" />}{a.title}
                 </h2>
                 {me.isAdmin && (
                   <div className="flex items-center gap-1">
-                    <button type="button" onClick={() => void togglePin(a)} title={a.pinned ? 'Unpin' : 'Pin'}
-                      className={cn('flex h-8 w-8 items-center justify-center rounded-lg hover:bg-muted/60', a.pinned ? 'text-primary' : 'text-muted-foreground')}>
+                    <button type="button" onClick={() => void togglePin(a)}
+                      title={a.pinned ? `Unpin ${a.title}` : `Pin ${a.title}`}
+                      aria-label={a.pinned ? `Unpin ${a.title}` : `Pin ${a.title}`}
+                      className={cn('flex h-10 w-10 items-center justify-center rounded-lg hover:bg-muted/60', a.pinned ? 'text-primary-text' : 'text-muted-foreground')}>
                       <Pin className="h-4 w-4" />
                     </button>
-                    <button type="button" onClick={() => { setEditing(a); setComposing(false); }} title="Edit"
-                      className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted/60">
+                    <button type="button" onClick={() => { setEditing(a); setComposing(false); }}
+                      title={`Edit ${a.title}`} aria-label={`Edit ${a.title}`}
+                      className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted/60">
                       <Pencil className="h-4 w-4" />
                     </button>
-                    <button type="button" onClick={() => void remove(a.id)} title="Delete"
-                      className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-red-500/10 hover:text-red-700 dark:hover:text-red-400">
+                    <button type="button" onClick={() => void remove(a.id)}
+                      title={`Delete ${a.title}`} aria-label={`Delete ${a.title}`}
+                      className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-red-500/10 hover:text-red-700 dark:hover:text-red-400">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 )}
               </div>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">{a.body}</p>
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed"><Linkified text={a.body} /></p>
               <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
                 {a.authorName && <span className="font-medium">{a.authorName}</span>}
                 <span aria-hidden>·</span>
@@ -154,7 +166,8 @@ function Composer({ initial, busy, onSave, onCancel }: {
     <div className="rounded-2xl border bg-card p-5 space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="font-semibold">{initial ? 'Edit announcement' : 'New announcement'}</h2>
-        <button type="button" onClick={onCancel} className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted/60"><X className="h-4 w-4" /></button>
+        <button type="button" onClick={onCancel} aria-label="Close the announcement editor" title="Close the announcement editor"
+          className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted/60"><X className="h-4 w-4" /></button>
       </div>
       <div className="space-y-2">
         <Label htmlFor="an-title">Title</Label>

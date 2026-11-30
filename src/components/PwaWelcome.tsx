@@ -138,7 +138,7 @@ export default function PwaWelcome() {
         <ul className="space-y-3">
           {features.map((f) => (
             <li key={f.title} className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary-text">
                 <f.Icon className="h-4 w-4" />
               </span>
               <span>

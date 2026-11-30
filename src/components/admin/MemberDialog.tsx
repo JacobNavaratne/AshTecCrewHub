@@ -77,9 +77,11 @@ export default function MemberDialog({ open, member, data, onClose, onSaved, pre
     catch (e) { toast.error((e as Error).message); }
   };
 
-  const Pick = ({ v, on, opts, ph }: { v: string; on: (v: string) => void; opts: string[]; ph: string }) => (
+  // Ticket 0d5ee25b: these selects had a plain <label> next to them with no
+  // htmlFor, so a screen reader announced "button, collapsed, blank".
+  const Pick = ({ v, on, opts, ph, label }: { v: string; on: (v: string) => void; opts: string[]; ph: string; label: string }) => (
     <Select value={v || undefined} onValueChange={on}>
-      <SelectTrigger><SelectValue placeholder={ph} /></SelectTrigger>
+      <SelectTrigger aria-label={label}><SelectValue placeholder={ph} /></SelectTrigger>
       <SelectContent>{opts.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
     </Select>
   );
@@ -89,11 +91,11 @@ export default function MemberDialog({ open, member, data, onClose, onSaved, pre
       <DialogContent className="max-w-2xl max-h-[90dvh] overflow-y-auto">
         <DialogHeader><DialogTitle>{member ? `${member.firstName} ${member.lastName}` : f.isPreview ? 'Add preview account' : 'Add crew member'}</DialogTitle></DialogHeader>
         <div className="grid sm:grid-cols-2 gap-3">
-          <div className="space-y-1"><label className="text-sm">{agent ? 'Name *' : 'First initial *'}</label><Input value={f.firstName} onChange={(e) => set({ firstName: e.target.value })} maxLength={agent ? 60 : 2} /></div>
-          {!agent && <div className="space-y-1"><label className="text-sm">Last name</label><Input value={f.lastName} onChange={(e) => set({ lastName: e.target.value })} /></div>}
-          <div className="space-y-1"><label className="text-sm">School email {f.isPreview ? '(optional — made up automatically)' : '*'}</label><Input type="email" value={f.email} onChange={(e) => set({ email: e.target.value })} /></div>
-          {!agent && <div className="space-y-1"><label className="text-sm">Year</label><Pick v={f.year} on={(v) => set({ year: v })} opts={YEARS_OPTS} ph="Select year" /></div>}
-          <div className="space-y-1"><label className="text-sm">Member type</label><Pick v={f.memberType} on={(v) => set({ memberType: v })} opts={types} ph="Type" /></div>
+          <div className="space-y-1"><label className="text-sm" htmlFor="md-first">{agent ? 'Name *' : 'First name, or just the initial *'}</label><Input id="md-first" aria-label={agent ? 'Name' : 'First name'} value={f.firstName} onChange={(e) => set({ firstName: e.target.value })} maxLength={agent ? 60 : 2} /></div>
+          {!agent && <div className="space-y-1"><label className="text-sm" htmlFor="md-last">Last name</label><Input id="md-last" aria-label="Last name" value={f.lastName} onChange={(e) => set({ lastName: e.target.value })} /></div>}
+          <div className="space-y-1"><label className="text-sm" htmlFor="md-email">School email {f.isPreview ? '(optional — made up automatically)' : '*'}</label><Input id="md-email" aria-label="School email" type="email" value={f.email} onChange={(e) => set({ email: e.target.value })} /></div>
+          {!agent && <div className="space-y-1"><label className="text-sm">Year</label><Pick label="Year" v={f.year} on={(v) => set({ year: v })} opts={YEARS_OPTS} ph="Select year" /></div>}
+          <div className="space-y-1"><label className="text-sm">Member type</label><Pick label="Member type" v={f.memberType} on={(v) => set({ memberType: v })} opts={types} ph="Type" /></div>
           <div className="flex flex-col gap-2 self-end pb-2">
             {!f.isPreview && <label className="flex items-center gap-2 text-sm"><Checkbox checked={f.isAdmin} onCheckedChange={(c) => set({ isAdmin: !!c })} />Admin access</label>}
             {!f.isPreview && <label className="flex items-center gap-2 text-sm"><Checkbox checked={f.isMaintainer} onCheckedChange={(c) => set({ isMaintainer: !!c })} />Maintainer (gets bug reports)</label>}
@@ -107,20 +109,20 @@ export default function MemberDialog({ open, member, data, onClose, onSaved, pre
               {ROLES_OPTS.map((r) => <label key={r} className="flex items-center gap-2 text-sm"><Checkbox checked={f[k].includes(r)} onCheckedChange={() => toggle(k, r)} />{r}</label>)}
             </div>
           ))}
-          {!agent && <div className="space-y-1"><label className="text-sm">Preferred role 1</label><Pick v={f.preferredRole1} on={(v) => set({ preferredRole1: v })} opts={ROLES_OPTS} ph="—" /></div>}
-          {!agent && <div className="space-y-1"><label className="text-sm">Preferred role 2</label><Pick v={f.preferredRole2} on={(v) => set({ preferredRole2: v })} opts={ROLES_OPTS} ph="—" /></div>}
+          {!agent && <div className="space-y-1"><label className="text-sm">Preferred role 1</label><Pick label="Preferred role 1" v={f.preferredRole1} on={(v) => set({ preferredRole1: v })} opts={ROLES_OPTS} ph="—" /></div>}
+          {!agent && <div className="space-y-1"><label className="text-sm">Preferred role 2</label><Pick label="Preferred role 2" v={f.preferredRole2} on={(v) => set({ preferredRole2: v })} opts={ROLES_OPTS} ph="—" /></div>}
           <div className="sm:col-span-2 space-y-1">
-            <label className="text-sm">Profile picture URL</label>
+            <label className="text-sm" htmlFor="md-avatar">Profile picture URL</label>
             <div className="flex items-center gap-3">
               <MemberAvatar url={f.avatarUrl} firstName={f.firstName} lastName={f.lastName} size="lg" />
-              <Input type="url" value={f.avatarUrl} onChange={(e) => set({ avatarUrl: e.target.value })} placeholder="https://…" />
+              <Input id="md-avatar" aria-label="Profile picture URL" type="url" value={f.avatarUrl} onChange={(e) => set({ avatarUrl: e.target.value })} placeholder="https://…" />
             </div>
             <p className="text-xs text-muted-foreground">Leave blank to use their initials.</p>
           </div>
           {!agent && <div className="space-y-1">
             <label className="text-sm">Mentor (someone guiding them)</label>
             <Select value={f.mentorId ?? "none"} onValueChange={(v) => set({ mentorId: v === "none" ? null : v })}>
-              <SelectTrigger><SelectValue placeholder="No mentor yet" /></SelectTrigger>
+              <SelectTrigger aria-label="Mentor"><SelectValue placeholder="No mentor yet" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">No mentor yet</SelectItem>
                 {data.members
@@ -185,7 +187,7 @@ export default function MemberDialog({ open, member, data, onClose, onSaved, pre
               {data.shows.map((s) => (
                 <div key={s.id} className="flex items-center justify-between gap-2">
                   <span className="text-sm">{s.name}</span>
-                  <div className="w-40"><Pick v={data.responses.find((r) => r.memberId === member.id && r.showId === s.id)?.response ?? ''}
+                  <div className="w-40"><Pick label={`${s.name} response`} v={data.responses.find((r) => r.memberId === member.id && r.showId === s.id)?.response ?? ''}
                     on={(v) => respond(s.id, v as 'Yes' | 'No' | 'Maybe')} opts={['Yes', 'Maybe', 'No']} ph="No reply" /></div>
                 </div>
               ))}

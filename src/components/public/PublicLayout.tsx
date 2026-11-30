@@ -26,7 +26,7 @@ export function PublicBrand({ className }: { className?: string }) {
   return (
     <Link to="/" className={cn('flex items-center gap-2.5 font-bold tracking-tight', className)}>
       <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-primary/30 bg-primary/15">
-        <Lightbulb className="h-5 w-5 text-primary" />
+        <Lightbulb className="h-5 w-5 text-primary-text" />
       </span>
       <span>{platformName}</span>
     </Link>
@@ -59,7 +59,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
                 to={n.to}
                 className={cn(
                   'rounded-lg px-3 py-2 font-medium transition-colors',
-                  isActive(pathname, n.to) ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                  isActive(pathname, n.to) ? 'bg-primary/15 text-primary-text' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                 )}
               >
                 {n.label}
@@ -73,14 +73,22 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             </Link>
           </Button>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-4 pb-2 text-sm md:hidden">
+        {/* Ticket b8c30429: on a phone the last two links (About, Join us) were
+            scrolled off the edge with nothing to say the row moves. The row now
+            says so, and the fade on the right hints at it. */}
+        <p id="public-mobile-nav-hint" className="px-4 text-[11px] text-muted-foreground md:hidden">More links to the right: swipe the row.</p>
+        <nav
+          aria-label="Site pages"
+          aria-describedby="public-mobile-nav-hint"
+          className="hc-scroll-x flex gap-1 overflow-x-auto px-4 pb-2 text-sm md:hidden [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)]"
+        >
           {PUBLIC_NAV.map((n) => (
             <Link
               key={n.to}
               to={n.to}
               className={cn(
                 'shrink-0 rounded-lg px-3 py-1.5 font-medium transition-colors',
-                isActive(pathname, n.to) ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:bg-muted',
+                isActive(pathname, n.to) ? 'bg-primary/15 text-primary-text' : 'text-muted-foreground hover:bg-muted',
               )}
             >
               {n.label}
@@ -89,7 +97,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         </nav>
       </header>
 
-      <main>{children}</main>
+      <main id="public-main" aria-label="Page">{children}</main>
 
       <footer className="mt-24 border-t px-4 py-12">
         <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-5">
@@ -142,7 +150,9 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           <div className="flex items-center gap-4">
             <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
             <p>Built by the crew, for the crew.</p>
-            <a href="/github" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:text-foreground">
+            {/* Ticket 8ba4d4b6: this pointed at /github, which is not a route, so it
+                dumped people on the home page. */}
+            <a href="https://github.com/JacobNavaratne/AshTecCrewHub" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:text-foreground">
               <Github className="h-4 w-4" /> GitHub
             </a>
           </div>
@@ -193,14 +203,14 @@ function CreditsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85dvh] max-w-lg overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><Heart className="h-4 w-4 text-primary" /> Credits</DialogTitle>
+          <DialogTitle className="flex items-center gap-2"><Heart className="h-4 w-4 text-primary-text" /> Credits</DialogTitle>
           <DialogDescription>{PLATFORM} is built by the crew, for the crew. Thank you to:</DialogDescription>
         </DialogHeader>
         <ul className="space-y-3">
           {CREDITS.map((c) => (
             <li key={c.name} className="rounded-xl border bg-card p-3">
               <p className="font-semibold">
-                {c.name} <span className="font-normal text-primary">· {c.role}</span>
+                {c.name} <span className="font-normal text-primary-text">· {c.role}</span>
               </p>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{c.what}</p>
             </li>

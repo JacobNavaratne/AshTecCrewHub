@@ -47,7 +47,7 @@ export default function Ticket() {
 
   return (
     <div className="space-y-6">
-      <Link to="/admin/support" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary">
+      <Link to="/admin/support" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary-text">
         <ArrowLeft className="h-4 w-4" />All tickets
       </Link>
 
@@ -135,7 +135,7 @@ export default function Ticket() {
         <aside className="space-y-4 lg:sticky lg:top-6 h-fit min-w-0">
           <div className="rounded-2xl border bg-card p-4 space-y-2">
             <label className="text-sm">Severity</label>
-            <Select value={t.severity || 'none'} onValueChange={(v) => run('severity', () => adminUpdateTicket({ id: t.id, severity: (v === 'none' ? '' : v) as '' | 'Low' | 'Medium' | 'High' | 'Urgent' }), () => toast.success('Severity updated'))}>
+            <Select aria-label="Severity" value={t.severity || 'none'} onValueChange={(v) => run('severity', () => adminUpdateTicket({ id: t.id, severity: (v === 'none' ? '' : v) as '' | 'Low' | 'Medium' | 'High' | 'Urgent' }), () => toast.success('Severity updated'))}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">Not rated</SelectItem>
@@ -175,7 +175,7 @@ export default function Ticket() {
 
           <div className="rounded-2xl border bg-card p-4 space-y-2">
             <label className="text-sm">Status</label>
-            <Select value={t.status} onValueChange={(v) => run('status', () => adminUpdateTicket({ id: t.id, status: v as Status }), () => toast.success('Status updated'))}>
+            <Select aria-label="Status" value={t.status} onValueChange={(v) => run('status', () => adminUpdateTicket({ id: t.id, status: v as Status }), () => toast.success('Status updated'))}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>{Object.keys(STATUS_STYLE).map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
             </Select>
@@ -223,7 +223,7 @@ export default function Ticket() {
 
           {t.escalatedAt && (
             <div className="rounded-2xl border border-orange-500/30 bg-orange-500/5 p-4 space-y-1">
-              <p className="text-sm font-semibold flex items-center gap-1.5 text-orange-400"><ShieldAlert className="h-4 w-4" />Reminder sent</p>
+              <p className="text-sm font-semibold flex items-center gap-1.5 text-orange-700 dark:text-orange-400"><ShieldAlert className="h-4 w-4" />Reminder sent</p>
               <p className="text-xs text-muted-foreground">Last escalated {when(t.escalatedAt)}. It repeats every 12 hours until someone replies.</p>
             </div>
           )}

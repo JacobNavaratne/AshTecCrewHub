@@ -28,7 +28,7 @@ import { cn } from '@project/components/lib/utils';
 import { ThemeModeToggle } from '../themes/ThemeModeToggle';
 import { useMe } from '../lib/me';
 import { useAppSettings } from '../lib/appSettings';
-import { PLATFORM, MOD_KEY_LABEL, fmtDate } from '../lib/constants';
+import { PLATFORM, MOD_KEY_LABEL, fmtDate, todayIso as todayIso_ } from '../lib/constants';
 import { globalSearch, type GlobalSearchOutputType } from '#api';
 
 /**
@@ -295,14 +295,24 @@ function Shell() {
     items.push(...actions);
 
     if (search) {
-      for (const e of search.events.slice(0, 40)) {
+      // Ticket 6e7a5fb0: results had long-past events mixed in with what is
+      // coming up, with nothing to tell them apart. They now sit in their own
+      // group, labelled as past, and only a handful of them.
+      const todayIso = todayIso_();
+      const withDate = search.events.filter((e) => e.date);
+      const past = withDate.filter((e) => (e.date ?? '') < todayIso).reverse().slice(0, 10);
+      const ahead = search.events.filter((e) => !e.date || (e.date ?? '') >= todayIso).slice(0, 30);
+      for (const [e, isPast] of [
+        ...ahead.map((e) => [e, false] as const),
+        ...past.map((e) => [e, true] as const),
+      ]) {
         items.push({
           id: `event:${e.id}`,
           label: e.title,
-          group: 'Events',
+          group: isPast ? 'Past events' : 'Events',
           icon: CalendarDays,
-          keywords: `${e.type} ${e.date ?? ''} ${e.dateTbc ? 'date tbc' : ''}`,
-          hint: e.date ? fmtDate(e.date ?? null, e.dateTbc) : undefined,
+          keywords: `${e.type} ${e.date ?? ''} ${e.dateTbc ? 'date tbc' : ''} ${isPast ? 'past old' : ''}`,
+          hint: e.date ? `${isPast ? 'Past · ' : ''}${fmtDate(e.date ?? null, e.dateTbc)}` : isPast ? 'Past' : undefined,
           to: `/calendar?event=${encodeURIComponent(e.id)}${e.date ? `&date=${e.date}` : ''}`,
         });
       }
@@ -332,6 +342,16 @@ function Shell() {
     .filter((i) => loc.pathname === i.to || (i.to !== '/' && loc.pathname.startsWith(i.to)))
     .sort((a, b) => b.to.length - a.to.length)[0];
   const title = loc.pathname === '/' ? main[0].label : admin.find((i) => i.to === loc.pathname)?.label ?? active?.label ?? PLATFORM;
+
+  // Ticket ebafe742: one polite live region, filled when the page changes so a
+  // screen reader hears where it landed. Clearing it first makes repeat visits
+  // to the same title announce again.
+  const [announce, setAnnounce] = useState('');
+  useEffect(() => {
+    setAnnounce('');
+    const id = window.setTimeout(() => setAnnounce(`${title} page loaded`), 250);
+    return () => window.clearTimeout(id);
+  }, [title, loc.pathname]);
 
   const mobileTabs = main.filter((i) => ['/', '/my-events', '/attendance', '/calendar'].includes(i.to));
 
@@ -392,6 +412,16 @@ function Shell() {
         </div>
       )}
 
+      {/* Ticket 3ba578f7: the skip link CSS existed but nothing rendered it, so
+          keyboard users had to tab the whole sidebar before reaching the page. */}
+      <a href="#main-content" className="skip-link">Skip to main content</a>
+
+      {/* Ticket ebafe742: nothing on the page announced a change. Route changes
+          and status lines are read out politely instead of being silent. */}
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {announce}
+      </div>
+
       {previewId() && (
         <div className="relative z-40 bg-primary text-primary-foreground text-sm px-4 py-2 flex items-center justify-center gap-3">
           <Eye className="h-4 w-4" />Previewing as <strong>{me.firstName} {me.lastName}</strong> (pretend account)
@@ -449,7 +479,7 @@ function Shell() {
             {!collapsed && <><span className="flex-1 text-left">Search or jump to</span><kbd className="rounded border px-1.5 text-[10px] font-medium">{MOD_KEY_LABEL} K</kbd></>}
           </button>
 
-          <nav data-tour="nav" className="mt-3 flex-1 space-y-4 overflow-y-auto px-3 pb-4">
+          <nav aria-label="Main" data-tour="nav" className="mt-3 flex-1 space-y-4 overflow-y-auto px-3 pb-4">
             {groups.map((g) => {
               const folded = closedGroups.includes(g.label);
               const holdingThisPage = g.items.some((i) => loc.pathname === i.to || loc.pathname.startsWith(`${i.to}/`));
@@ -549,7 +579,7 @@ function Shell() {
                 <Menu className="h-5 w-5" />
               </button>
               <span className="flex min-w-0 flex-1 items-center gap-2">
-                <Lightbulb className="h-5 w-5 shrink-0 text-primary" />
+                <Lightbulb className="h-5 w-5 shrink-0 text-primary-text" />
                 <span className="truncate font-semibold">{title}</span>
               </span>
               <button
@@ -569,14 +599,14 @@ function Shell() {
                   padding and gave every page 2px of sideways scroll on a phone. */}
               {specialNote ? (
                 <GlowNote text={specialNote} align="right" className="shrink-0">
-                  <span className="glow-pulse text-sm font-semibold text-amber-300">{me.firstName}</span>
-                  <Sparkles className="absolute -right-1.5 -top-1.5 h-3.5 w-3.5 text-amber-300 drop-shadow-[0_0_5px_rgba(250,204,21,0.9)]" />
+                  <span className="glow-pulse text-sm font-semibold text-amber-600 dark:text-amber-300">{me.firstName}</span>
+                  <Sparkles className="absolute -right-1.5 -top-1.5 h-3.5 w-3.5 text-amber-600 dark:text-amber-300 drop-shadow-[0_0_5px_rgba(250,204,21,0.9)]" />
                 </GlowNote>
               ) : null}
             </div>
           </header>
 
-          <main className="app-main mx-auto max-w-7xl px-4 pt-6 lg:px-8 lg:pt-8">
+          <main id="main-content" tabIndex={-1} aria-label="Page" className="app-main mx-auto max-w-7xl px-4 pt-6 lg:px-8 lg:pt-8 outline-none">
             <OfflineBanner />
             <PresenceBanner hide={loc.pathname === '/attendance'} />
             {/* Keyed on the path so each page fades/slides in when you navigate.
@@ -590,8 +620,9 @@ function Shell() {
 
       {/* Mobile bottom tabs: the everyday pages. Everything else is in More. */}
       <nav
+        aria-label="Main on this phone"
         data-tour="nav"
-        className="app-tabbar fixed inset-x-0 bottom-0 z-30 flex border-t bg-background/95 backdrop-blur lg:hidden"
+        className="app-tabbar fixed inset-x-0 bottom-0 z-30 flex overflow-x-auto border-t bg-background/95 backdrop-blur lg:hidden"
       >
         {tabsFor(mobileTabs, () => setDrawer(true))}
       </nav>
@@ -602,7 +633,7 @@ function Shell() {
           <button type="button" aria-label="Close menu" onClick={() => setDrawer(false)} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
           <div className="absolute inset-y-0 left-0 flex w-[86%] max-w-sm flex-col border-r bg-background shadow-2xl">
             <div className="flex items-center gap-2 border-b px-3 py-3">
-              <Lightbulb className="h-5 w-5 text-primary" />
+              <Lightbulb className="h-5 w-5 text-primary-text" />
               <span className="flex-1 font-bold">{platformName}</span>
               <button
                 type="button"
@@ -620,7 +651,7 @@ function Shell() {
             >
               <Search className="h-4 w-4" />Search or jump to
             </button>
-            <nav data-tour="nav" className="mt-3 flex-1 space-y-4 overflow-y-auto px-3 pb-4">
+            <nav aria-label="Main in the menu" data-tour="nav" className="mt-3 flex-1 space-y-4 overflow-y-auto px-3 pb-4">
               {groups.map((g) => (
                 <div key={g.label}>
                   <div className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{g.label}</div>
@@ -692,7 +723,7 @@ function tabsFor(items: NavItem[], onMore: () => void) {
           end={i.to === '/'}
           className={({ isActive }) => cn(
             'relative flex flex-1 flex-col items-center justify-center gap-1 py-2.5 text-[11px] transition-colors',
-            isActive ? 'text-primary' : 'text-muted-foreground',
+            isActive ? 'text-primary-text' : 'text-muted-foreground',
           )}
         >
           <span className="relative">
@@ -731,7 +762,7 @@ function NavRow({ item, collapsed, compact, onNavigate }: {
         'relative flex items-center gap-2.5 rounded-lg text-sm transition-colors',
         compact ? 'px-2.5 py-2' : 'px-3 py-2',
         collapsed && 'justify-center px-0',
-        isActive ? 'bg-primary/15 font-medium text-primary' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+        isActive ? 'bg-primary/15 font-medium text-primary-text' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
       )}
     >
       <item.icon className={cn('shrink-0', collapsed ? 'h-5 w-5' : 'h-4 w-4')} />
@@ -740,7 +771,7 @@ function NavRow({ item, collapsed, compact, onNavigate }: {
         <span role="status" className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-emerald-400" aria-label="check-in is open" />
       )}
       {!collapsed && item.badge ? (
-        <span className="ml-auto min-w-4 h-4 px-1 rounded-full bg-orange-500/20 text-orange-400 text-[10px] font-semibold inline-flex items-center justify-center">
+        <span className="ml-auto min-w-4 h-4 px-1 rounded-full bg-orange-500/20 text-orange-700 dark:text-orange-400 text-[10px] font-semibold inline-flex items-center justify-center">
           {item.badge}
         </span>
       ) : null}

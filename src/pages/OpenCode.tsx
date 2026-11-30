@@ -2,8 +2,8 @@ import { OPENCODE_STATUS, type TrackState } from '../lib/opencode';
 import { GitCommitHorizontal, Circle, Loader, CircleDashed, TerminalSquare } from 'lucide-react';
 
 const STATE_STYLE: Record<TrackState, string> = {
-  done: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400',
-  active: 'border-orange-500/40 bg-orange-500/10 text-orange-400',
+  done: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
+  active: 'border-orange-500/40 bg-orange-500/10 text-orange-700 dark:text-orange-400',
   queued: 'border-border bg-muted/40 text-muted-foreground',
 };
 
@@ -46,7 +46,7 @@ export default function OpenCode() {
 
         {/* Now card */}
         <div className="mb-6 rounded-xl border border-orange-500/40 bg-orange-500/10 p-4">
-          <p className="mb-1 flex items-center gap-2 text-sm font-semibold text-orange-400">
+          <p className="mb-1 flex items-center gap-2 text-sm font-semibold text-orange-700 dark:text-orange-400">
             <Loader className="h-4 w-4 animate-spin" /> In progress
           </p>
           <p className="text-sm leading-relaxed text-[#f6f2e9]/90">{s.now}</p>

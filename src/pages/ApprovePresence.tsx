@@ -93,14 +93,14 @@ export default function ApprovePresence() {
   };
 
   if (authLoading)
-    return <Shell><Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" /></Shell>;
+    return <Shell><Loader2 className="mx-auto h-6 w-6 animate-spin text-primary-text" /></Shell>;
 
   if (!user)
     return (
       <Shell>
         <div className="space-y-6">
           <div className="space-y-2 text-center">
-            <Badge variant="outline" className="border-primary/40 bg-primary/10 text-primary">Venue check-in</Badge>
+            <Badge variant="outline" className="border-primary/40 bg-primary/10 text-primary-text">Venue check-in</Badge>
             <h1 className="text-2xl font-bold tracking-tight">Admin approval</h1>
             <p className="text-sm text-muted-foreground">
               Sign in first. If this is your own admin account, you can choose to approve your own sign-in without another admin.
@@ -141,7 +141,7 @@ export default function ApprovePresence() {
     );
 
   if (!data)
-    return <Shell><Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" /></Shell>;
+    return <Shell><Loader2 className="mx-auto h-6 w-6 animate-spin text-primary-text" /></Shell>;
 
   if (data.status === 'not_admin')
     return (
@@ -188,7 +188,7 @@ export default function ApprovePresence() {
     return (
       <Shell>
         <div className="space-y-5 text-center">
-          <Badge variant="outline" className="border-primary/40 bg-primary/10 text-primary">Waiting for another admin</Badge>
+          <Badge variant="outline" className="border-primary/40 bg-primary/10 text-primary-text">Waiting for another admin</Badge>
           <h1 className="text-xl font-bold">Leave the QR open</h1>
           <p className="text-sm text-muted-foreground">
             Another admin can scan the same code and approve this request. Nothing has been changed yet.
@@ -203,7 +203,7 @@ export default function ApprovePresence() {
     return (
       <Shell>
         <div className="space-y-6 text-center">
-          <Badge variant="outline" className="border-primary/40 bg-primary/10 text-primary">You are an admin</Badge>
+          <Badge variant="outline" className="border-primary/40 bg-primary/10 text-primary-text">You are an admin</Badge>
           <h1 className="text-2xl font-bold tracking-tight">
             Do you want to {copy.verb} without another admin?
           </h1>
@@ -228,7 +228,7 @@ export default function ApprovePresence() {
     <Shell>
       <div className="space-y-6">
         <div className="space-y-2 text-center">
-          <Badge variant="outline" className="border-primary/40 bg-primary/10 text-primary">
+          <Badge variant="outline" className="border-primary/40 bg-primary/10 text-primary-text">
             {data.session?.title ?? 'Venue session'}
           </Badge>
           <h1 className="text-balance text-2xl font-bold tracking-tight">

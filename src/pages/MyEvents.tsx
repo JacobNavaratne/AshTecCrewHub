@@ -17,15 +17,25 @@ export default function MyEvents() {
   const { me } = useMe();
   const [data, setData] = useState<GetMyEventsOutputType | null>(null);
   const [clashes, setClashes] = useState(0);
+  // Ticket 065d4bd2: the clash check used to swallow its own failure, so a
+  // member saw "you're all caught up" whether or not it had actually run.
+  const [clashCheckFailed, setClashCheckFailed] = useState(false);
   const reload = useCallback(async () => setData(await getMyEvents(pv())), []);
   useEffect(() => { reload(); }, [reload]);
   // A quiet check for scheduling clashes, so the member is nudged once rather
   // than having to open the Schedule page to find out.
-  useEffect(() => { getSchedule(pv()).then((s) => setClashes(s.clashes.length)).catch(() => {}); }, []);
+  useEffect(() => {
+    getSchedule(pv())
+      .then((s) => { setClashes(s.clashes.length); setClashCheckFailed(false); })
+      .catch(() => setClashCheckFailed(true));
+  }, []);
 
   if (!data) return <div className="space-y-4">{[0, 1].map((i) => <Skeleton key={i} className="h-48 rounded-2xl" />)}</div>;
 
-  const clubSessions = data.subEvents.filter((e) => e.type === 'Club Session');
+  // Ticket bf5020f3: only the sessions still to come. A term's worth of past
+  // Tuesday meetings used to sit here forever, burying the next one.
+  const today = new Date().toISOString().slice(0, 10);
+  const clubSessions = data.subEvents.filter((e) => e.type === 'Club Session' && (!e.date || e.date >= today));
   const pendingShows = data.shows.filter((s) => !s.response && !isPastDue(s.dueDate, s.dueUnknown)).length;
   const pendingEvents = data.subEvents.filter((e) => {
     const inShow = data.shows.some((s) => e.showIds.includes(s.id) && (s.response === 'Yes' || s.response === 'Maybe'));
@@ -51,7 +61,7 @@ export default function MyEvents() {
         <h1 className="text-3xl font-bold tracking-tight">My events</h1>
         <p className="text-sm text-muted-foreground">Hi {who} 👋</p>
         <p className="text-muted-foreground mt-1">
-          {todo ? <>You have <span className="text-primary font-semibold">{todo}</span> thing{todo > 1 ? 's' : ''} to respond to.</> : 'You’re all caught up.'}
+          {todo ? <>You have <span className="text-primary-text font-semibold">{todo}</span> thing{todo > 1 ? 's' : ''} to respond to.</> : 'You’re all caught up.'}
         </p>
       </div>
       {data.shows.length === 0 && <p className="text-muted-foreground">No shows have been set up yet.</p>}
@@ -59,6 +69,12 @@ export default function MyEvents() {
         <Link to="/schedule" className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm hover:bg-amber-500/20">
           <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-400 shrink-0" />
           <span><span className="font-semibold text-amber-700 dark:text-amber-400">{clashes}</span> scheduling clash{clashes > 1 ? 'es' : ''} need a look. See the Schedule page.</span>
+        </Link>
+      )}
+      {clashCheckFailed && (
+        <Link to="/schedule" className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm hover:bg-amber-500/20">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
+          <span>Could not check your schedule for clashes just now. Open the Schedule page to run the check.</span>
         </Link>
       )}
       <OpeningCountdown />
@@ -125,7 +141,7 @@ function ContractorInvites({ events, who }: { events: MySubEvent[]; who: string 
           {events.length === 0
             ? 'You have no event invitations right now.'
             : pending
-              ? <>You have <span className="text-primary font-semibold">{pending}</span> invitation{pending > 1 ? 's' : ''} to respond to.</>
+              ? <>You have <span className="text-primary-text font-semibold">{pending}</span> invitation{pending > 1 ? 's' : ''} to respond to.</>
               : 'You’re all caught up.'}
         </p>
       </div>

@@ -94,7 +94,7 @@ export default function SupportButton() {
             {TYPES.map((t) => (
               <button key={t.v} onClick={() => setType(t.v)}
                 className={cn('rounded-xl border p-3 text-xs flex flex-col items-center gap-1.5 transition-colors',
-                  type === t.v ? 'border-primary bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground')}>
+                  type === t.v ? 'border-primary bg-primary/10 text-primary-text' : 'text-muted-foreground hover:text-foreground')}>
                 <t.icon className="h-5 w-5" />{t.v}
               </button>
             ))}

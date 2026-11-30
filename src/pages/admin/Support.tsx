@@ -247,7 +247,9 @@ export default function Support() {
       <div className="flex-1 min-w-0">
         <p className="font-medium flex items-center gap-1.5 min-w-0">
           {t.pinned && <Pin className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400" />}
-          <span className="truncate">{t.subject}</span>
+          {/* Ticket 2de7df4c: on a phone the subject was cut to a few words. It
+              wraps to two lines there and only truncates on wider screens. */}
+          <span className="min-w-0 break-words line-clamp-2 md:truncate">{t.subject}</span>
           <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
         </p>
         <p className="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -262,7 +264,7 @@ export default function Support() {
             ? (() => {
                 const ageStr = age(t.lastReplyAt || t.submittedAt);
                 return (
-                  <span className="text-orange-400 flex items-center gap-1">
+                  <span className="text-orange-700 dark:text-orange-400 flex items-center gap-1">
                     <AlertCircle className="h-3 w-3" />
                     waiting on the reporter{ageStr ? ` · ${ageStr}` : ''}
                   </span>
@@ -285,18 +287,20 @@ export default function Support() {
           </Badge>
         )}
         <Button
-          variant="ghost" size="sm" className="h-7 px-2 text-xs"
+          variant="ghost" size="sm" className="h-9 px-2 text-xs"
           disabled={pinning === t.id}
           title={t.pinned ? 'Unpin this ticket' : 'Pin this ticket to the top'}
+          aria-label={t.pinned ? 'Unpin this ticket' : 'Pin this ticket to the top'}
           onClick={() => togglePin(t)}
         >
           {pinning === t.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t.pinned ? <PinOff className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}
         </Button>
         {t.maintainerTurn && (
           <Button
-            variant="ghost" size="sm" className="h-7 px-2 text-xs"
+            variant="ghost" size="sm" className="h-9 px-2 text-xs"
             disabled={remindingId === t.id}
             title="Remind the maintainers about just this ticket"
+            aria-label="Remind the maintainers about just this ticket"
             onClick={() => remindOne(t.id)}
           >
             {remindingId === t.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <BellRing className="h-3.5 w-3.5" />}
@@ -370,7 +374,7 @@ export default function Support() {
             <h1 className="text-3xl font-bold tracking-tight">Support</h1>
             <p className="text-sm text-muted-foreground mt-1">
               {count('Open')} open · {count('In Progress')} in progress · {count('Resolved')} resolved
-              {awaiting > 0 && <span className="text-orange-400"> · {awaiting} waiting on the reporter</span>}
+              {awaiting > 0 && <span className="text-orange-700 dark:text-orange-400"> · {awaiting} waiting on the reporter</span>}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -462,7 +466,7 @@ export default function Support() {
             <Link to="/admin/settings">Open Settings</Link>
           </Button>
         </div>
-        <div className="flex items-center gap-2 font-semibold"><Wrench className="h-4 w-4 text-primary" />Maintainers</div>
+        <div className="flex items-center gap-2 font-semibold"><Wrench className="h-4 w-4 text-primary-text" />Maintainers</div>
         <p className="text-xs text-muted-foreground">Admins only. Emailed about bug reports. Feature requests and general support go to all admins who aren’t staff.</p>
         <div className="space-y-2 max-h-96 overflow-y-auto">
           {candidates.map((m) => (
