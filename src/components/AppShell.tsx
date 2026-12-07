@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { logout } from '#auth';
 import { Button } from '@project/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@project/components/ui/dialog';
@@ -610,9 +610,14 @@ function Shell() {
             <OfflineBanner />
             <PresenceBanner hide={loc.pathname === '/attendance'} />
             {/* Keyed on the path so each page fades/slides in when you navigate.
-                Query-only changes do not remount, so in-page state is kept. */}
+                Query-only changes do not remount, so in-page state is kept.
+                Ticket e3104a82: pages are their own chunks now, and this
+                boundary keeps the nav in place while one downloads instead of
+                dropping the whole shell for a spinner. */}
             <div key={loc.pathname} className="animate-page">
-              <Outlet />
+              <Suspense fallback={<div className="space-y-4" aria-hidden><div className="h-10 w-56 animate-pulse rounded-xl bg-muted" /><div className="h-64 animate-pulse rounded-2xl bg-muted" /></div>}>
+                <Outlet />
+              </Suspense>
             </div>
           </main>
         </div>

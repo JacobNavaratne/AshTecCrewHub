@@ -260,8 +260,14 @@ function makeTable(def: TableDef) {
       const { cols, vals } = prepare(def, record);
       if (!cols.length) return undefined;
       const sets = cols.map((c, i) => `${ident(c)} = $${i + 1}`).join(', ');
+      // Ticket 5d8e7258: a caller that sets updatedAt itself (saveAnnouncement
+      // does) used to get `"updatedAt" = $1, "updatedAt" = now()`, which
+      // Postgres refuses with "multiple assignments to same column". That made
+      // every announcement edit, pin and unpin fail. Only touch the column
+      // when the record left it alone.
+      const touch = cols.includes('updatedAt') ? '' : ', "updatedAt" = now()';
       const { rows } = await db().query(
-        `UPDATE ${t} SET ${sets}, "updatedAt" = now() WHERE "id" = $${cols.length + 1} RETURNING *`,
+        `UPDATE ${t} SET ${sets}${touch} WHERE "id" = $${cols.length + 1} RETURNING *`,
         [...vals, id],
       );
       return (rows[0] as AnyRecord | undefined) ?? undefined;
@@ -291,8 +297,11 @@ function makeTable(def: TableDef) {
         const sets = updatable.map((c) => `${ident(c)} = EXCLUDED.${ident(c)}`).join(', ');
         const names = cols.map(ident).join(', ');
         const holes = cols.map((_, i) => `$${i + 1}`).join(', ');
+        // Same duplicate-column trap as update(): EXCLUDED.updatedAt wins when
+        // the caller supplied one, so only default it when it did not.
+        const touch = updatable.includes('updatedAt') ? '' : ', "updatedAt" = now()';
         const onConflict = updatable.length
-          ? `DO UPDATE SET ${sets}, "updatedAt" = now()`
+          ? `DO UPDATE SET ${sets}${touch}`
           : 'DO NOTHING';
         // The conflict-key values are already in `vals` because matchOn columns
         // are part of the record, so ON CONFLICT needs no extra parameters.

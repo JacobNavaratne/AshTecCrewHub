@@ -1,65 +1,65 @@
 import { pv } from './lib/preview';
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth, logout } from '#auth';
 import { getMe } from '#api';
 import { Toaster } from '@project/components/ui/sonner';
 import { Button } from '@project/components/ui/button';
 import { Loader2 } from 'lucide-react';
-import PublicHome from './pages/public/Home';
-import PublicProductions from './pages/public/Productions';
-import PublicAbout from './pages/public/About';
-import PublicJoin from './pages/public/Join';
-import PublicSignIn from './pages/public/SignIn';
-import NotFound from './pages/NotFound';
-import PublicApps from './pages/public/Apps';
-import PublicPrivacy from './pages/public/Privacy';
-import Home from './pages/Home';
-import PublicCalendar from './pages/PublicCalendar';
-import PublicParents from './pages/PublicParents';
+const PublicHome = lazy(() => import('./pages/public/Home'));
+const PublicProductions = lazy(() => import('./pages/public/Productions'));
+const PublicAbout = lazy(() => import('./pages/public/About'));
+const PublicJoin = lazy(() => import('./pages/public/Join'));
+const PublicSignIn = lazy(() => import('./pages/public/SignIn'));
+const NotFound = lazy(() => import('./pages/NotFound'));
+const PublicApps = lazy(() => import('./pages/public/Apps'));
+const PublicPrivacy = lazy(() => import('./pages/public/Privacy'));
+const Home = lazy(() => import('./pages/Home'));
+const PublicCalendar = lazy(() => import('./pages/PublicCalendar'));
+const PublicParents = lazy(() => import('./pages/PublicParents'));
 import AppShell from './components/AppShell';
 import DialogHost from './lib/dialogs';
-import MyEvents from './pages/MyEvents';
-import StaffHub from './pages/StaffHub';
-import Attendance from './pages/Attendance';
-import Profile from './pages/Profile';
-import StageLayout from './pages/StageLayout';
-import AdminOverview from './pages/admin/AdminOverview';
-import AdminSettings from './pages/admin/AdminSettings';
-import AdminEvents from './pages/admin/AdminEvents';
-import AdminMembers from './pages/admin/AdminMembers';
-import EmailLog from './pages/admin/EmailLog';
-import Support from './pages/admin/Support';
-import AdminPresence from './pages/admin/AdminPresence';
-import ServerDiagnostics from './pages/admin/ServerDiagnostics';
-import AdminAudioDeck from './pages/admin/AdminAudioDeck';
-import Tools from './pages/Tools';
-import Calendar from './pages/Calendar';
-import Schedule from './pages/Schedule';
-import ApprovePresence from './pages/ApprovePresence';
-import Ticket from './pages/admin/Ticket';
-import Announcements from './pages/Announcements';
-import Documents from './pages/Documents';
-import Contacts from './pages/Contacts';
-import Analytics from './pages/Analytics';
+const MyEvents = lazy(() => import('./pages/MyEvents'));
+const StaffHub = lazy(() => import('./pages/StaffHub'));
+const Attendance = lazy(() => import('./pages/Attendance'));
+const Profile = lazy(() => import('./pages/Profile'));
+const StageLayout = lazy(() => import('./pages/StageLayout'));
+const AdminOverview = lazy(() => import('./pages/admin/AdminOverview'));
+const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
+const AdminEvents = lazy(() => import('./pages/admin/AdminEvents'));
+const AdminMembers = lazy(() => import('./pages/admin/AdminMembers'));
+const EmailLog = lazy(() => import('./pages/admin/EmailLog'));
+const Support = lazy(() => import('./pages/admin/Support'));
+const AdminPresence = lazy(() => import('./pages/admin/AdminPresence'));
+const ServerDiagnostics = lazy(() => import('./pages/admin/ServerDiagnostics'));
+const AdminAudioDeck = lazy(() => import('./pages/admin/AdminAudioDeck'));
+const Tools = lazy(() => import('./pages/Tools'));
+const Calendar = lazy(() => import('./pages/Calendar'));
+const Schedule = lazy(() => import('./pages/Schedule'));
+const ApprovePresence = lazy(() => import('./pages/ApprovePresence'));
+const Ticket = lazy(() => import('./pages/admin/Ticket'));
+const Announcements = lazy(() => import('./pages/Announcements'));
+const Documents = lazy(() => import('./pages/Documents'));
+const Contacts = lazy(() => import('./pages/Contacts'));
+const Analytics = lazy(() => import('./pages/Analytics'));
 import { usePageViews } from './lib/tracker';
-import AdminMcp from './pages/admin/AdminMcp';
-import Mascot from './pages/Mascot';
-import Memories from './pages/Memories';
-import OpenCode from './pages/OpenCode';
-import ShowWorkspace from './pages/ShowWorkspace';
+const AdminMcp = lazy(() => import('./pages/admin/AdminMcp'));
+const Mascot = lazy(() => import('./pages/Mascot'));
+const Memories = lazy(() => import('./pages/Memories'));
+const OpenCode = lazy(() => import('./pages/OpenCode'));
+const ShowWorkspace = lazy(() => import('./pages/ShowWorkspace'));
 import LoginCat from './components/LoginCat';
 import PwaWelcome from './components/PwaWelcome';
-import LiveShowDash from './pages/live/LiveShowDash';
-import ShowDashVideo from './pages/live/ShowDashVideo';
-import LiveShowAdmin from './pages/admin/LiveShowAdmin';
-import Widget from './pages/Widget';
-import Watch from './pages/Watch';
-import CallSheet from './pages/CallSheet';
+const LiveShowDash = lazy(() => import('./pages/live/LiveShowDash'));
+const ShowDashVideo = lazy(() => import('./pages/live/ShowDashVideo'));
+const LiveShowAdmin = lazy(() => import('./pages/admin/LiveShowAdmin'));
+const Widget = lazy(() => import('./pages/Widget'));
+const Watch = lazy(() => import('./pages/Watch'));
+const CallSheet = lazy(() => import('./pages/CallSheet'));
 import { MeContext, type Me, type Mentor } from './lib/me';
 import { applyAccessibilityPrefs } from './lib/uiPrefs';
 import { noteAppVersion } from './lib/appVersion';
-import ThemeBuilder from './pages/ThemeBuilder';
+const ThemeBuilder = lazy(() => import('./pages/ThemeBuilder'));
 import { applyChoice } from './lib/theme';
 import { applyFont, getFont } from './lib/fonts';
 
@@ -79,6 +79,18 @@ applyFont(getFont());
 
 const Spinner = () => (
   <div className="min-h-screen flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary-text" /></div>
+);
+
+/**
+ * Ticket e3104a82: pages are loaded per route (`lazy` above), so the first tap
+ * on a page the browser has not visited yet fetches a small chunk. This holds
+ * its space while that happens instead of showing a blank frame.
+ */
+const RouteFallback = () => (
+  <div className="min-h-[50vh] flex items-center justify-center" role="status" aria-live="polite">
+    <Loader2 className="h-6 w-6 animate-spin text-primary-text" aria-hidden />
+    <span className="sr-only">Loading this page</span>
+  </div>
 );
 
 function SignedIn() {
@@ -111,6 +123,7 @@ function SignedIn() {
 
   return (
     <MeContext.Provider value={{ me, mentor, refreshMe, supportAwaiting, liveShowActive, specialNote, notificationPrefs }}>
+      <Suspense fallback={<RouteFallback />}>
       <Routes>
         {/* QR approval links must survive sign-in, so every signed-in crew member can land here. */}
         <Route path="/a/:token" element={<ApprovePresence />} />
@@ -176,6 +189,7 @@ function SignedIn() {
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
+      </Suspense>
     </MeContext.Provider>
   );
 }
@@ -206,6 +220,7 @@ export default function App() {
 /** Signed-out routes. The marketing site is public; /calendar and /parents are public on purpose. */
 function SignedOut() {
   return (
+    <Suspense fallback={<Spinner />}>
     <Routes>
       <Route path="/" element={<PublicHome />} />
       <Route path="/productions" element={<PublicProductions />} />
@@ -225,5 +240,6 @@ function SignedOut() {
       <Route path="/gh" element={<Navigate to="https://github.com/JacobNavaratne/AshTecCrewHub" replace />} />
       <Route path="*" element={<NotFound signedOut />} />
     </Routes>
+    </Suspense>
   );
 }

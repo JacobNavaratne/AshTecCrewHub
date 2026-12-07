@@ -67,7 +67,11 @@ export default function Announcements() {
   };
 
   const togglePin = async (a: Item) => {
-    try { await saveAnnouncement({ id: a.id, pinned: !a.pinned }); await load(); }
+    try {
+      await saveAnnouncement({ id: a.id, pinned: !a.pinned });
+      toast.success(a.pinned ? 'Unpinned' : 'Pinned to the top');
+      await load();
+    }
     catch (e) { toast.error((e as Error).message); }
   };
 

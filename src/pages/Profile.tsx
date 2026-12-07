@@ -215,12 +215,14 @@ export default function Profile() {
             />
           </div>
 
-          <Fold page="settings" id="your-details" pad="p-6" bodyClass="space-y-5"
-      header={<>
-              <h2 className="font-semibold text-lg">Your details</h2>
-              <p className="text-sm text-muted-foreground">Fix a typo, or change school or move up a year. Staff status, crew roles and everything else stay admin-managed.</p>
-        
-      </>}>
+          <Fold
+            page="settings"
+            id="your-details"
+            pad="p-6"
+            bodyClass="space-y-5"
+            title={<h2 className="font-semibold text-lg">Your details</h2>}
+            subtitle={<p className="text-sm text-muted-foreground">Fix a typo, or change school or move up a year. Staff status, crew roles and everything else stay admin-managed.</p>}
+          >
 
         {/* Ticket 171e29fa: upload a picture (stored on our server) or paste a
             link if it already lives somewhere. Either way the profile stores a
@@ -567,12 +569,18 @@ function EmergencySignIn() {
   const placeholder = useMemo(() => (hasSecret ? 'Enter a new passphrase to replace it' : 'Choose a passphrase or PIN'), [hasSecret]);
 
   return (
-    <Fold page="settings" id="emergency-sign-in-cat" pad="p-6" bodyClass="space-y-4"
-      header={<>
-            <Cat className="h-5 w-5 text-primary-text" />
-            <h2 className="font-semibold text-lg">Emergency sign-in (cat)</h2>
-      
-      </>}>
+    <Fold
+      page="settings"
+      id="emergency-sign-in-cat"
+      pad="p-6"
+      bodyClass="space-y-4"
+      title={
+        <>
+        <Cat className="h-5 w-5 text-primary-text" />
+        <h2 className="font-semibold text-lg">Emergency sign-in (cat)</h2>
+        </>
+      }
+    >
       <p className="text-sm text-muted-foreground">
         For when the magic-link email can&rsquo;t get through (school mail filter, no signal on the phone). Tap the crew cat five times on
         the sign-in screen and use this passphrase. Other admins can&rsquo;t see it, and it lives only in your account.
@@ -700,19 +708,25 @@ function PwaSettings() {
   };
 
   return (
-    <Fold page="settings" id="app-notifications" pad="p-6" bodyClass="space-y-4"
-      header={<>
-            <h2 className="font-semibold text-lg flex items-center gap-2">
-              <Smartphone className="h-5 w-5 text-primary-text" />
-              App &amp; notifications
-            </h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              {installed
-                ? 'You are using the installed app.'
-                : 'You are on the website. Install the app to get the home-screen icon, full-screen view and notifications.'}
-            </p>
-      
-      </>}>
+    <Fold
+      page="settings"
+      id="app-notifications"
+      pad="p-6"
+      bodyClass="space-y-4"
+      title={
+        <h2 className="font-semibold text-lg flex items-center gap-2">
+          <Smartphone className="h-5 w-5 text-primary-text" />
+          App &amp; notifications
+        </h2>
+      }
+      subtitle={
+        <p className="text-sm text-muted-foreground mt-1">
+          {installed
+            ? 'You are using the installed app.'
+            : 'You are on the website. Install the app to get the home-screen icon, full-screen view and notifications.'}
+        </p>
+      }
+    >
 
       {!installed && (
         <p className="rounded-xl border border-primary/30 bg-primary/10 p-3 text-sm">
@@ -820,17 +834,23 @@ function PwaSettings() {
 /** Ticket d6b098db: a one-click way into the club's WhatsApp community. */
 function WhatsAppCommunity() {
   return (
-    <Fold page="settings" id="whatsapp-community" pad="p-6" bodyClass="space-y-4"
-      header={<>
-            <h2 className="font-semibold text-lg flex items-center gap-2">
-              <MessageCircle className="h-5 w-5 text-primary-text" />
-              WhatsApp community
-            </h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              Crew announcements and quick questions live in the club&apos;s WhatsApp community.
-            </p>
-      
-      </>}>
+    <Fold
+      page="settings"
+      id="whatsapp-community"
+      pad="p-6"
+      bodyClass="space-y-4"
+      title={
+        <h2 className="font-semibold text-lg flex items-center gap-2">
+          <MessageCircle className="h-5 w-5 text-primary-text" />
+          WhatsApp community
+        </h2>
+      }
+      subtitle={
+        <p className="text-sm text-muted-foreground mt-1">
+          Crew announcements and quick questions live in the club&apos;s WhatsApp community.
+        </p>
+      }
+    >
       <Button asChild>
         <a href={WHATSAPP_COMMUNITY_URL} target="_blank" rel="noreferrer">
           Join the WhatsApp community
@@ -852,12 +872,14 @@ function Preferences() {
   const [density, setDensity] = useDensity();
   const [catHidden, setCatHidden] = useCatHidden();
   return (
-    <Fold page="settings" id="preferences" pad="p-6" bodyClass="space-y-5"
-      header={<>
-            <h2 className="font-semibold text-lg">Preferences</h2>
-            <p className="text-sm text-muted-foreground">Just for this browser. They do not follow you to another device.</p>
-      
-      </>}>
+    <Fold
+      page="settings"
+      id="preferences"
+      pad="p-6"
+      bodyClass="space-y-5"
+      title={<h2 className="font-semibold text-lg">Preferences</h2>}
+      subtitle={<p className="text-sm text-muted-foreground">Just for this browser. They do not follow you to another device.</p>}
+    >
 
       {/* Ticket 1bbe2d65: one button, and the whole picker lives on its own page. */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-muted/40 p-4">
@@ -945,14 +967,18 @@ function AccessibilitySettings() {
   const [font, setFont] = useFont();
   const custom = useCustomFont();
   return (
-    <Fold page="settings" id="accessibility" pad="p-6" bodyClass="space-y-5"
-      header={<>
-            <h2 className="font-semibold text-lg flex items-center gap-2">
-              <Type className="h-5 w-5 text-primary-text" />Accessibility
-            </h2>
-            <p className="text-sm text-muted-foreground">Just for this browser. They do not follow you to another device.</p>
-      
-      </>}>
+    <Fold
+      page="settings"
+      id="accessibility"
+      pad="p-6"
+      bodyClass="space-y-5"
+      title={
+        <h2 className="font-semibold text-lg flex items-center gap-2">
+          <Type className="h-5 w-5 text-primary-text" />Accessibility
+        </h2>
+      }
+      subtitle={<p className="text-sm text-muted-foreground">Just for this browser. They do not follow you to another device.</p>}
+    >
 
       <div className="space-y-2">
         <p className="text-sm font-medium">Text size</p>
@@ -1148,14 +1174,18 @@ function CustomFontLink({ active }: { active: boolean }) {
 function SoundSettings() {
   const [muted, setMuted] = useSfxMuted();
   return (
-    <Fold page="settings" id="sound-effects" pad="p-6" bodyClass="space-y-4"
-      header={<>
-            <h2 className="font-semibold text-lg flex items-center gap-2">
-              <Volume2 className="h-5 w-5 text-primary-text" />Sound effects
-            </h2>
-            <p className="text-sm text-muted-foreground">Just for this browser. A few small noises when things happen.</p>
-      
-      </>}>
+    <Fold
+      page="settings"
+      id="sound-effects"
+      pad="p-6"
+      bodyClass="space-y-4"
+      title={
+        <h2 className="font-semibold text-lg flex items-center gap-2">
+          <Volume2 className="h-5 w-5 text-primary-text" />Sound effects
+        </h2>
+      }
+      subtitle={<p className="text-sm text-muted-foreground">Just for this browser. A few small noises when things happen.</p>}
+    >
       <label className="flex items-start justify-between gap-4 cursor-pointer">
         <span>
           <span className="flex items-center gap-2 font-medium text-sm">{muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}Play sounds</span>
@@ -1200,16 +1230,22 @@ function NotificationTuning() {
   };
 
   return (
-    <Fold page="settings" id="push-notifications" pad="p-6" bodyClass="space-y-4"
-      header={<>
-            <h2 className="font-semibold text-lg flex items-center gap-2">
-              <Bell className="h-5 w-5 text-primary-text" />Push notifications
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Choose which of your own notifications reach you. These follow your account to every device.
-            </p>
-      
-      </>}>
+    <Fold
+      page="settings"
+      id="push-notifications"
+      pad="p-6"
+      bodyClass="space-y-4"
+      title={
+        <h2 className="font-semibold text-lg flex items-center gap-2">
+          <Bell className="h-5 w-5 text-primary-text" />Push notifications
+        </h2>
+      }
+      subtitle={
+        <p className="text-sm text-muted-foreground">
+          Choose which of your own notifications reach you. These follow your account to every device.
+        </p>
+      }
+    >
       <div className="space-y-4">
         {NOTIFICATION_KINDS.map((k) => (
           <label key={k.id} className="flex items-start justify-between gap-4 cursor-pointer">
@@ -1243,16 +1279,22 @@ function NotificationTuning() {
 function AdminPageLayout() {
   const [layout, setLayout] = useAdminLayout();
   return (
-    <Fold page="settings" id="admin-pages" pad="p-6" bodyClass="space-y-4"
-      header={<>
-            <h2 className="font-semibold text-lg flex items-center gap-2">
-              <LayoutGrid className="h-5 w-5 text-primary-text" />Admin pages
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Cards or lists on the crew, support, events and overview dashboards. Just for this browser.
-            </p>
-      
-      </>}>
+    <Fold
+      page="settings"
+      id="admin-pages"
+      pad="p-6"
+      bodyClass="space-y-4"
+      title={
+        <h2 className="font-semibold text-lg flex items-center gap-2">
+          <LayoutGrid className="h-5 w-5 text-primary-text" />Admin pages
+        </h2>
+      }
+      subtitle={
+        <p className="text-sm text-muted-foreground">
+          Cards or lists on the crew, support, events and overview dashboards. Just for this browser.
+        </p>
+      }
+    >
       <div className="flex gap-2">
         {([['cards', 'Cards', LayoutGrid], ['lists', 'Lists', List]] as const).map(([id, label, Icon]) => (
           <button key={id} type="button" onClick={() => setLayout(id)}
@@ -1292,16 +1334,22 @@ function SupportEmailSettings() {
   ];
 
   return (
-    <Fold page="settings" id="support-ticket-email" pad="p-6" bodyClass="space-y-4"
-      header={<>
-            <h2 className="font-semibold text-lg flex items-center gap-2">
-              <Mail className="h-5 w-5 text-primary-text" />Support ticket email
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              How you want to hear about new support tickets. This is yours alone, and it follows your account to every device.
-            </p>
-      
-      </>}>
+    <Fold
+      page="settings"
+      id="support-ticket-email"
+      pad="p-6"
+      bodyClass="space-y-4"
+      title={
+        <h2 className="font-semibold text-lg flex items-center gap-2">
+          <Mail className="h-5 w-5 text-primary-text" />Support ticket email
+        </h2>
+      }
+      subtitle={
+        <p className="text-sm text-muted-foreground">
+          How you want to hear about new support tickets. This is yours alone, and it follows your account to every device.
+        </p>
+      }
+    >
       <div className="space-y-3">
         {OPTIONS.map((o) => (
           <label key={o.value || 'default'} className="flex items-start justify-between gap-4 cursor-pointer">
@@ -1335,14 +1383,18 @@ function NotificationHistory() {
   }, []);
 
   return (
-    <Fold page="settings" id="recent-notifications" pad="p-6" bodyClass="space-y-4"
-      header={<>
-            <h2 className="font-semibold text-lg flex items-center gap-2">
-              <History className="h-5 w-5 text-primary-text" />Recent notifications
-            </h2>
-            <p className="text-sm text-muted-foreground">Your last 30 pushes, so you can catch up on anything you missed.</p>
-      
-      </>}>
+    <Fold
+      page="settings"
+      id="recent-notifications"
+      pad="p-6"
+      bodyClass="space-y-4"
+      title={
+        <h2 className="font-semibold text-lg flex items-center gap-2">
+          <History className="h-5 w-5 text-primary-text" />Recent notifications
+        </h2>
+      }
+      subtitle={<p className="text-sm text-muted-foreground">Your last 30 pushes, so you can catch up on anything you missed.</p>}
+    >
       {items === null ? (
         <div className="flex justify-center py-4"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
       ) : items.length === 0 ? (
@@ -1373,14 +1425,18 @@ function NotificationHistory() {
  */
 function DeviceViews() {
   return (
-    <Fold page="settings" id="compact-views" pad="p-6" bodyClass="space-y-4"
-      header={<>
-            <h2 className="font-semibold text-lg flex items-center gap-2">
-              <MonitorSmartphone className="h-5 w-5 text-primary-text" />Compact views
-            </h2>
-            <p className="text-sm text-muted-foreground">Lightweight pages for a phone home screen or a second screen.</p>
-      
-      </>}>
+    <Fold
+      page="settings"
+      id="compact-views"
+      pad="p-6"
+      bodyClass="space-y-4"
+      title={
+        <h2 className="font-semibold text-lg flex items-center gap-2">
+          <MonitorSmartphone className="h-5 w-5 text-primary-text" />Compact views
+        </h2>
+      }
+      subtitle={<p className="text-sm text-muted-foreground">Lightweight pages for a phone home screen or a second screen.</p>}
+    >
       <div className="grid gap-2 sm:grid-cols-2">
         <Link to="/widget" className="flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-colors hover:bg-muted/60">
           <LayoutPanelTop className="h-4 w-4 text-primary-text" />Next-call widget
@@ -1426,16 +1482,22 @@ function DataExport() {
   };
 
   return (
-    <Fold page="settings" id="export-your-data" pad="p-6" bodyClass="space-y-4"
-      header={<>
-            <h2 className="font-semibold text-lg flex items-center gap-2">
-              <Download className="h-5 w-5 text-primary-text" />Export your data
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Download everything the hub holds about you: your profile, show responses, attendance, support tickets, availability and rota sign-ups.
-            </p>
-      
-      </>}>
+    <Fold
+      page="settings"
+      id="export-your-data"
+      pad="p-6"
+      bodyClass="space-y-4"
+      title={
+        <h2 className="font-semibold text-lg flex items-center gap-2">
+          <Download className="h-5 w-5 text-primary-text" />Export your data
+        </h2>
+      }
+      subtitle={
+        <p className="text-sm text-muted-foreground">
+          Download everything the hub holds about you: your profile, show responses, attendance, support tickets, availability and rota sign-ups.
+        </p>
+      }
+    >
       <Button variant="outline" onClick={download} disabled={busy}>
         {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
         Download my data (JSON)
@@ -1508,17 +1570,23 @@ function CalendarIntegration() {
   };
 
   return (
-    <Fold page="settings" id="add-the-crew-calendar-to-yours" pad="p-6" bodyClass="space-y-4"
-      header={<>
-            <h2 className="font-semibold text-lg flex items-center gap-2">
-              <CalendarPlus className="h-5 w-5 text-primary-text" />
-              Add the crew calendar to yours
-            </h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              Rehearsals and performances you are in, next to your school timetable. Hidden events are not included.
-            </p>
-      
-      </>}>
+    <Fold
+      page="settings"
+      id="add-the-crew-calendar-to-yours"
+      pad="p-6"
+      bodyClass="space-y-4"
+      title={
+        <h2 className="font-semibold text-lg flex items-center gap-2">
+          <CalendarPlus className="h-5 w-5 text-primary-text" />
+          Add the crew calendar to yours
+        </h2>
+      }
+      subtitle={
+        <p className="text-sm text-muted-foreground mt-1">
+          Rehearsals and performances you are in, next to your school timetable. Hidden events are not included.
+        </p>
+      }
+    >
 
       <div className="rounded-xl border border-primary/25 bg-primary/[0.04] p-3 space-y-2">
         <p className="text-sm font-medium">Subscribe (updates automatically)</p>
@@ -1642,71 +1710,77 @@ function YourTickets() {
   };
 
   return (
-    <Fold page="settings" id="your-support-tickets" pad="p-6" bodyClass="space-y-4"
-      header={<>
-            <div>
-              <h2 className="font-semibold text-lg flex items-center gap-2">
-                <LifeBuoy className="h-5 w-5 text-primary-text" />
-                Your support tickets
-              </h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                Everything you have raised. Tickets that are still open can be edited — fix a typo or add detail, and the
-                crew is told automatically.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Select value={sizeMode} onValueChange={(v) => { setSizeMode(v); setExpanded(false); }}>
-                <SelectTrigger className="w-full sm:w-[130px]" aria-label="How many tickets to show">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="3">Show 3</SelectItem>
-                  <SelectItem value="5">Show 5</SelectItem>
-                  <SelectItem value="10">Show 10</SelectItem>
-                  <SelectItem value="custom">Custom</SelectItem>
-                </SelectContent>
-              </Select>
-              {sizeMode === 'custom' && (
-                <Input
-                  type="number"
-                  min={1}
-                  max={200}
-                  value={customCount}
-                  onChange={(e) => { setCustomCount(e.target.value); setExpanded(false); }}
-                  className="w-[90px]"
-                  aria-label="Custom number of tickets"
-                />
-              )}
-              <Select value={view} onValueChange={(v) => { setView(v); setExpanded(false); }}>
-                <SelectTrigger className="w-full sm:w-[180px]" aria-label="Which tickets to show">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="recency">Newest first</SelectItem>
-                  <SelectItem value="open">My open tickets</SelectItem>
-                  <SelectItem value="day1">Last 1 day</SelectItem>
-                  <SelectItem value="day2">Last 2 days</SelectItem>
-                  <SelectItem value="day3">Last 3 days</SelectItem>
-                  <SelectItem value="day5">Last 5 days</SelectItem>
-                  <SelectItem value="custom">Last N days…</SelectItem>
-                  <SelectItem value="category">By category</SelectItem>
-                </SelectContent>
-              </Select>
-              {view === 'custom' && (
-                <Input
-                  type="number"
-                  min={1}
-                  max={365}
-                  value={customDays}
-                  onChange={(e) => { setCustomDays(e.target.value); setExpanded(false); }}
-                  className="w-[90px]"
-                  aria-label="Number of days to look back"
-                  placeholder="Days"
-                />
-              )}
-            </div>
-      
-      </>}>
+    <Fold
+      page="settings"
+      id="your-support-tickets"
+      pad="p-6"
+      bodyClass="space-y-4"
+      title={
+        <h2 className="font-semibold text-lg flex items-center gap-2">
+          <LifeBuoy className="h-5 w-5 text-primary-text" />
+          Your support tickets
+        </h2>
+      }
+      subtitle={
+        <p className="text-sm text-muted-foreground mt-1">
+          Everything you have raised. Tickets that are still open can be edited — fix a typo or add detail, and the
+          crew is told automatically.
+        </p>
+      }
+      actions={
+        <>
+        <Select value={sizeMode} onValueChange={(v) => { setSizeMode(v); setExpanded(false); }}>
+          <SelectTrigger className="w-full sm:w-[130px]" aria-label="How many tickets to show">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="3">Show 3</SelectItem>
+            <SelectItem value="5">Show 5</SelectItem>
+            <SelectItem value="10">Show 10</SelectItem>
+            <SelectItem value="custom">Custom</SelectItem>
+          </SelectContent>
+        </Select>
+        {sizeMode === 'custom' && (
+          <Input
+            type="number"
+            min={1}
+            max={200}
+            value={customCount}
+            onChange={(e) => { setCustomCount(e.target.value); setExpanded(false); }}
+            className="w-[90px]"
+            aria-label="Custom number of tickets"
+          />
+        )}
+        <Select value={view} onValueChange={(v) => { setView(v); setExpanded(false); }}>
+          <SelectTrigger className="w-full sm:w-[180px]" aria-label="Which tickets to show">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="recency">Newest first</SelectItem>
+            <SelectItem value="open">My open tickets</SelectItem>
+            <SelectItem value="day1">Last 1 day</SelectItem>
+            <SelectItem value="day2">Last 2 days</SelectItem>
+            <SelectItem value="day3">Last 3 days</SelectItem>
+            <SelectItem value="day5">Last 5 days</SelectItem>
+            <SelectItem value="custom">Last N days…</SelectItem>
+            <SelectItem value="category">By category</SelectItem>
+          </SelectContent>
+        </Select>
+        {view === 'custom' && (
+          <Input
+            type="number"
+            min={1}
+            max={365}
+            value={customDays}
+            onChange={(e) => { setCustomDays(e.target.value); setExpanded(false); }}
+            className="w-[90px]"
+            aria-label="Number of days to look back"
+            placeholder="Days"
+          />
+        )}
+        </>
+      }
+    >
 
       {shown.length === 0 && (
         <p className="text-sm text-muted-foreground">
