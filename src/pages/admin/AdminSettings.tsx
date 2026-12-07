@@ -113,10 +113,13 @@ export default function AdminSettings() {
           This page is for the things that apply to everyone. */}
 
       {/* Support email default (tickets d1ae2a76 / 09b3e402 / 26239458) */}
-      <Fold page="admin-settings" id="support-email" pad="p-5" bodyClass="space-y-3"
-      header={<>
-      <h2 className="flex items-center gap-2 font-semibold"><MessageCircle className="h-4 w-4 text-primary-text" /> Support email</h2>
-      </>}>
+      <Fold
+        page="admin-settings"
+        id="support-email"
+        pad="p-5"
+        bodyClass="space-y-3"
+        title={<h2 className="flex items-center gap-2 font-semibold"><MessageCircle className="h-4 w-4 text-primary-text" /> Support email</h2>}
+      >
         <label className="flex items-start justify-between gap-3 cursor-pointer">
           <span>
             <span className="block text-sm font-medium">Default: one daily summary instead of per-ticket email</span>
@@ -130,10 +133,13 @@ export default function AdminSettings() {
       </Fold>
 
       {/* Branding */}
-      <Fold page="admin-settings" id="branding" pad="p-5" bodyClass="space-y-3"
-      header={<>
-      <h2 className="flex items-center gap-2 font-semibold"><Tag className="h-4 w-4 text-primary-text" /> Branding</h2>
-      </>}>
+      <Fold
+        page="admin-settings"
+        id="branding"
+        pad="p-5"
+        bodyClass="space-y-3"
+        title={<h2 className="flex items-center gap-2 font-semibold"><Tag className="h-4 w-4 text-primary-text" /> Branding</h2>}
+      >
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1"><Label htmlFor="platform">Platform name</Label><Input id="platform" value={platformName} onChange={(e) => setPlatformName(e.target.value)} maxLength={60} /></div>
           <div className="space-y-1"><Label htmlFor="school">School / crew name</Label><Input id="school" value={schoolName} onChange={(e) => setSchoolName(e.target.value)} maxLength={80} /></div>
@@ -144,10 +150,13 @@ export default function AdminSettings() {
       </Fold>
 
       {/* Features */}
-      <Fold page="admin-settings" id="features" pad="p-5" bodyClass="space-y-3"
-      header={<>
-      <h2 className="flex items-center gap-2 font-semibold"><SlidersHorizontal className="h-4 w-4 text-primary-text" /> Features</h2>
-      </>}>
+      <Fold
+        page="admin-settings"
+        id="features"
+        pad="p-5"
+        bodyClass="space-y-3"
+        title={<h2 className="flex items-center gap-2 font-semibold"><SlidersHorizontal className="h-4 w-4 text-primary-text" /> Features</h2>}
+      >
         <p className="text-sm text-muted-foreground">Turn whole parts of the app off. A switch off hides the nav entry for everyone.</p>
         <div className="grid gap-2 sm:grid-cols-2">
           {FEATURE_KEYS.map((k) => (
@@ -163,10 +172,13 @@ export default function AdminSettings() {
       </Fold>
 
       {/* Cat */}
-      <Fold page="admin-settings" id="the-cat" pad="p-5" bodyClass="space-y-3"
-      header={<>
-      <h2 className="flex items-center gap-2 font-semibold"><Cat className="h-4 w-4 text-primary-text" /> The cat</h2>
-      </>}>
+      <Fold
+        page="admin-settings"
+        id="the-cat"
+        pad="p-5"
+        bodyClass="space-y-3"
+        title={<h2 className="flex items-center gap-2 font-semibold"><Cat className="h-4 w-4 text-primary-text" /> The cat</h2>}
+      >
         <div className="flex flex-wrap items-end gap-3">
           <div className="space-y-1">
             <Label htmlFor="cat-name">Name</Label>
@@ -180,10 +192,13 @@ export default function AdminSettings() {
       </Fold>
 
       {/* Skills */}
-      <Fold page="admin-settings" id="skills" pad="p-5" bodyClass="space-y-3"
-      header={<>
-      <h2 className="flex items-center gap-2 font-semibold"><GraduationCap className="h-4 w-4 text-primary-text" /> Skills</h2>
-      </>}>
+      <Fold
+        page="admin-settings"
+        id="skills"
+        pad="p-5"
+        bodyClass="space-y-3"
+        title={<h2 className="flex items-center gap-2 font-semibold"><GraduationCap className="h-4 w-4 text-primary-text" /> Skills</h2>}
+      >
         <div className="flex flex-wrap gap-1.5">
           {skills.map((s) => (
             <span key={s} className="inline-flex items-center gap-1 rounded-full border bg-background px-3 py-1 text-xs font-medium">
@@ -208,10 +223,13 @@ export default function AdminSettings() {
       </Fold>
 
       {/* Option lists */}
-      <Fold page="admin-settings" id="crew-options" pad="p-5" bodyClass="space-y-3"
-      header={<>
-      <h2 className="flex items-center gap-2 font-semibold"><Tag className="h-4 w-4 text-primary-text" /> Crew options</h2>
-      </>}>
+      <Fold
+        page="admin-settings"
+        id="crew-options"
+        pad="p-5"
+        bodyClass="space-y-3"
+        title={<h2 className="flex items-center gap-2 font-semibold"><Tag className="h-4 w-4 text-primary-text" /> Crew options</h2>}
+      >
         <p className="text-sm text-muted-foreground">The lists every picker draws from. Removing one does not unassign it from anyone already set.</p>
         <div className="grid gap-4 sm:grid-cols-2">
           {listNames.map(([key, label]) => (
@@ -276,10 +294,13 @@ function NotificationHealth() {
   };
 
   return (
-    <Fold page="admin-settings" id="notifications" pad="p-5" bodyClass="space-y-3"
-      header={<>
-      <h2 className="flex items-center gap-2 font-semibold"><Bell className="h-4 w-4 text-primary-text" /> Notifications</h2>
-      </>}>
+    <Fold
+      page="admin-settings"
+      id="notifications"
+      pad="p-5"
+      bodyClass="space-y-3"
+      title={<h2 className="flex items-center gap-2 font-semibold"><Bell className="h-4 w-4 text-primary-text" /> Notifications</h2>}
+    >
       <p className="text-sm text-muted-foreground">
         Who has a device set up to receive alerts, and on which push service. Send a test to one person to see
         whether their device accepts it and, if not, what the push service said.
