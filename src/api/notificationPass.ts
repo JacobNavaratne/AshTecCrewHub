@@ -108,8 +108,17 @@ export default createEndpoint({
       }
     }
 
-    // 3. Overdue returns: state "Expected Back" whose time has passed.
+    // 3. Overdue returns: state "Expected Back" whose time has passed, in a
+    //    check-in session that is still open. Closing a session ends the shift,
+    //    and presenceEnd only voids the approval codes: every away row stays
+    //    exactly as it was, so this loop used to keep reading closed sessions
+    //    for ever. That is how admins got "not returned yet, they said 11:05" on
+    //    a day with no session and no event at all. A closed session's row is
+    //    history, the rule loop 4 already follows ("a stale row from last week
+    //    is history, not a missing person").
+    const openSessionIds = new Set(open.map((s) => String(s.id)));
     for (const p of presence.records) {
+      if (!openSessionIds.has(ids(p.session)[0] ?? '')) continue;
       if (p.state !== 'Expected Back' || !p.expectedBackAt) continue;
       if (Date.parse(p.expectedBackAt) > now) continue;
       const memberId = ids(p.member)[0];
