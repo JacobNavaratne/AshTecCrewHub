@@ -108,8 +108,20 @@ export default createEndpoint({
       }
     }
 
+    // Yesterday's room is not today's problem. A row left at "Expected Back"
+    // when a session closed stays that way for ever, because nothing clears it,
+    // and this loop used to keep finding it: the same "not returned, back by
+    // 11:20" alert came back every fortnight, whenever the dedupe ledger aged
+    // out. Only rows belonging to a session dated today are live (ticket: the
+    // repeat overdue alerts).
+    const todaysEvents = new Set(subs.records.filter((s) => (s.date ?? '') === today).map((s) => s.id));
+    const todaysSessions = new Set(
+      sessions.records.filter((s) => todaysEvents.has(ids(s.subEvent)[0] ?? '')).map((s) => String(s.id)),
+    );
+
     // 3. Overdue returns: state "Expected Back" whose time has passed.
     for (const p of presence.records) {
+      if (!todaysSessions.has(ids(p.session)[0] ?? '')) continue;
       if (p.state !== 'Expected Back' || !p.expectedBackAt) continue;
       if (Date.parse(p.expectedBackAt) > now) continue;
       const memberId = ids(p.member)[0];
@@ -125,7 +137,6 @@ export default createEndpoint({
     //    overdue alert goes out, so nobody has to watch the clock (ticket
     //    2bb49af3). Only today's events, because a stale row from last week is
     //    history, not a missing person.
-    const todaysEvents = new Set(subs.records.filter((s) => (s.date ?? '') === today).map((s) => s.id));
     for (const a of att.records) {
       const subId = ids(a.subEvent)[0] ?? '';
       if (!todaysEvents.has(subId)) continue;

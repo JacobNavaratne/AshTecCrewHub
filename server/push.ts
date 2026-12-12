@@ -197,9 +197,20 @@ export async function claimNotification(memberId: string, kind: string, ref: str
   return rows.length > 0;
 }
 
-/** Housekeeping: drop notification-log rows older than a fortnight. */
+/**
+ * Housekeeping: drop notification-log rows older than a fortnight.
+ *
+ * Safety kinds are exempt. An overdue-return claim is the only thing stopping
+ * the hourly pass repeating itself, so deleting the claim while the row still
+ * says "away" made the identical alert arrive again every fortnight, word for
+ * word. One claim per member per return time is a small table; keep it.
+ */
 export async function pruneNotifications(): Promise<void> {
-  await db().query(`DELETE FROM "NotificationLog" WHERE "sentAt" < now() - interval '14 days'`);
+  await db().query(
+    `DELETE FROM "NotificationLog"
+      WHERE "sentAt" < now() - interval '14 days'
+        AND "kind" NOT LIKE 'overdue-return%'`,
+  );
 }
 
 /**
